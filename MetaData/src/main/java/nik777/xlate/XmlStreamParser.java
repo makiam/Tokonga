@@ -31,7 +31,7 @@ public class XmlStreamParser {
    private static final String openHeader = "xml";
    private static final String nameSpace = "xmlns:";
    private static final char namespaceDelim = ':';
-   private static final String enCoding = "encoding";
+   private static final String ENCODING_TAG = "encoding";
    private static final String nameAtt = "name";
    private static final String defaultAtt = "default";
    private static final String localeAtt = "locale";
@@ -106,7 +106,7 @@ public class XmlStreamParser {
 
    public void addEntity(String name, String value) {
       name = name.trim();
-      if ("&{".indexOf(name.charAt(0)) < 0) {
+      if (XmlStreamParser.openEntity.indexOf(name.charAt(0)) < 0) {
          name = '{' + name + '}';
       }
 
@@ -181,7 +181,7 @@ public class XmlStreamParser {
                      return this.next();
                   }
 
-                  if (this.parser.sval.equals("encoding")) {
+                  if (this.parser.sval.equals(XmlStreamParser.ENCODING_TAG)) {
                      this.parser.nextToken();
                      return this.next();
                   }
@@ -692,7 +692,7 @@ public class XmlStreamParser {
                if (this.parser.nextToken() == -3) {
                   match = c + this.parser.sval;
                   c = (char)this.parser.nextToken();
-                  if (";}".indexOf(c) >= 0) {
+                  if (XmlStreamParser.closeEntity.indexOf(c) >= 0) {
                      match = match + c;
                      enty = (String)this.entities.get(match);
                      this.sbuff.append(enty != null ? enty : match);
