@@ -706,21 +706,21 @@ public class Xlate {
                if (cast == String.class) {
                   arg[0] = value;
                } else if (cast == int.class) {
-                  arg[0] = new Integer(strValue);
+                  arg[0] = Integer.valueOf(strValue);
                } else if (cast == boolean.class) {
                   arg[0] = strValue.equalsIgnoreCase("true");
                } else if (cast == float.class) {
-                  arg[0] = new Float(strValue);
+                  arg[0] = Float.valueOf(strValue);
                } else if (cast == long.class) {
-                  arg[0] = new Long(strValue);
+                  arg[0] = Long.valueOf(strValue);
                } else if (cast == double.class) {
-                  arg[0] = new Double(strValue);
+                  arg[0] = Double.valueOf(strValue);
                } else if (cast == byte.class) {
-                  arg[0] = new Byte(strValue);
+                  arg[0] = Byte.valueOf(strValue);
                } else if (cast == char.class) {
-                  arg[0] = new Character(strValue.charAt(0));
+                  arg[0] = Character.valueOf(strValue.charAt(0));
                } else if (cast == short.class) {
-                  arg[0] = new Short(strValue);
+                  arg[0] = Short.valueOf(strValue);
                } else {
                   sig[0] = String.class;
                   ctor = cast.getConstructor(sig);
