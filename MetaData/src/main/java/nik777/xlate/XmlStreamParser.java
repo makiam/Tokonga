@@ -417,60 +417,50 @@ public class XmlStreamParser {
          return this.value;
       }
 
-      switch (this.type) {
-         case 0:
-            this.value = "";
-            break;
-         case 1:
-         case 2:
-         case 3:
-         case 4:
-         case 9:
-            String result = "";
-            int pos = -1;
-            if (this.parser.ttype != -3 && this.parser.nextToken() != -3) {
-               if (this.type != 3 || this.parser.ttype != 62) {
-                  throw new RuntimeException("xml syntax error: missing value");
+       switch (this.type) {
+           case 0 -> this.value = "";
+           case 1, 2, 3, 4, 9 -> {
+               String result = "";
+               int pos = -1;
+               if (this.parser.ttype != -3 && this.parser.nextToken() != -3) {
+                   if (this.type != 3 || this.parser.ttype != 62) {
+                       throw new RuntimeException("xml syntax error: missing value");
+                   }
+
+                   this.parser.pushBack();
+                   this.value = "";
                }
 
-               this.parser.pushBack();
-               this.value = "";
-            }
-
-            if (this.value == null) {
-               result = this.parser.sval;
-               pos = result.indexOf(58);
-               if (pos <= 0 || this.namespaces == null) {
-                  this.value = result;
+               if (this.value == null) {
+                   result = this.parser.sval;
+                   pos = result.indexOf(58);
+                   if (pos <= 0 || this.namespaces == null) {
+                       this.value = result;
+                   }
                }
-            }
 
-            if (this.value == null) {
-               String prefix = result.substring(0, pos);
-               String ns = (String)this.namespaces.get(prefix);
-               this.value = ns != null && ns.length() > 0 ? ns + result.substring(pos) : result;
-            }
-            break;
-         case 5:
-         case 6:
-         default:
-            this.value = this.resolve(this.type);
-            break;
-         case 7:
-         case 8:
-            for (int x = 0; x < delimiters.length; x++) {
-               this.parser.wordChars(delimiters[x], delimiters[x]);
-            }
+               if (this.value == null) {
+                   String prefix = result.substring(0, pos);
+                   String ns = (String) this.namespaces.get(prefix);
+                   this.value = ns != null && !ns.isEmpty() ? ns + result.substring(pos) : result;
+               }
+           }
+           case 7, 8 -> {
+               for (char delimiter : delimiters) {
+                   this.parser.wordChars(delimiter, delimiter);
+               }
 
-            String result = this.text(this.endMatch, this.level);
+               String result = this.text(this.endMatch, this.level);
 
-            for (int x = 0; x < delimiters.length; x++) {
-               this.parser.ordinaryChar(delimiters[x]);
-            }
+               for (char delimiter : delimiters) {
+                   this.parser.ordinaryChar(delimiter);
+               }
 
-            this.endMatch = null;
-            this.value = result;
-      }
+               this.endMatch = null;
+               this.value = result;
+           }
+           default -> this.value = this.resolve(this.type);
+       }
 
       return this.value;
    }
