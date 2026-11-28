@@ -3,6 +3,7 @@ package nik777.xlate;
 import java.io.*;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class XmlStreamParser {
    protected Reader in;
@@ -12,7 +13,7 @@ public class XmlStreamParser {
    protected int type = -1;
    protected int level = 0;
    protected String endMatch = null;
-   protected HashMap entities = new HashMap(20);
+   protected Map<String, String> entities = new HashMap<>(20);
    protected HashMap namespaces = null;
    public static final int NONE = -1;
    public static final int CLOSE = 0;
