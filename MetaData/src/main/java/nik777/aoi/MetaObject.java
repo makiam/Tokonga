@@ -23,7 +23,7 @@ import java.util.Map.Entry;
 
 @Slf4j
 public class MetaObject extends Object3D {
-   protected static MetaObject canonical;
+
    protected static HashMap extent;
    protected static Xlate xlate;
    protected static WireframeMesh mesh = null;
