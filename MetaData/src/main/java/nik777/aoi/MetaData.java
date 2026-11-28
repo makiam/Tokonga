@@ -1,9 +1,6 @@
 package nik777.aoi;
 
-import artofillusion.LayoutWindow;
-import artofillusion.ModellingTool;
-import artofillusion.Plugin;
-import artofillusion.Scene;
+import artofillusion.*;
 import artofillusion.ui.ComponentsDialog;
 import artofillusion.ui.Translate;
 import artofillusion.ui.UIUtilities;
@@ -366,6 +363,8 @@ public class MetaData implements Plugin, ModellingTool {
       }
    }
 
+   @SuppressWarnings("unused")
+   @PluginRegistry.Exported(id = "nik777.MetaData.get")
    public Object get(Scene scene, String key, Object result) {
       if (scene == null && this.global != null) {
          return this.global.get(key);
@@ -379,6 +378,8 @@ public class MetaData implements Plugin, ModellingTool {
       return result;
    }
 
+   @SuppressWarnings("unused")
+   @PluginRegistry.Exported(id = "nik777.MetaData.put")
    public void put(Scene scene, String key, Object value) {
       if (scene == null) {
          if (this.global != null) {
@@ -397,6 +398,8 @@ public class MetaData implements Plugin, ModellingTool {
       }
    }
 
+   @SuppressWarnings("unused")
+   @PluginRegistry.Exported(id = "nik777.MetaData.find")
    public Object find(Scene scene, String key, Object result) {
       MetaObject mobj = MetaObject.of(scene);
       if (mobj != null) {
@@ -406,6 +409,8 @@ public class MetaData implements Plugin, ModellingTool {
       return result;
    }
 
+   @SuppressWarnings("unused")
+   @PluginRegistry.Exported(id = "nik777.MetaData.copy")
    public void copy(Object from, Object to) {
       if (from != null && to != null) {
          Xlate.copy(from, to);
