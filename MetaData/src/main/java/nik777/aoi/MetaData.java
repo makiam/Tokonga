@@ -73,7 +73,7 @@ public class MetaData implements Plugin, ModellingTool {
          this.content.add(row);
          this.content.add(scroll);
          this.content.add(buttons);
-         this.content.add(Translate.button("close", this, "close"));
+         this.content.add(Translate.button("close", e -> close()));
       }
 
       this.changed = false;
