@@ -13,6 +13,7 @@ import artofillusion.texture.ParameterValue;
 import artofillusion.texture.Texture;
 import artofillusion.texture.TextureMapping;
 import artofillusion.ui.EditingWindow;
+import lombok.extern.slf4j.Slf4j;
 import nik777.xlate.Xlate;
 import nik777.xlate.XmlStreamParser;
 
@@ -20,6 +21,7 @@ import java.io.*;
 import java.util.*;
 import java.util.Map.Entry;
 
+@Slf4j
 public class MetaObject extends Object3D {
    protected static MetaObject canonical;
    protected static HashMap extent;
@@ -74,14 +76,11 @@ public class MetaObject extends Object3D {
       }
 
       if (this.layout == null) {
-         EditingWindow[] windows = ArtOfIllusion.getWindows();
-         if (windows != null) {
-            for (int i = 0; i < windows.length; i++) {
-               if (windows[i] instanceof LayoutWindow && ((LayoutWindow)windows[i]).getScene() == this.theScene) {
-                  System.out.println("Matching LayoutWindow found");
-                  this.layout = (LayoutWindow)windows[i];
-                  break;
-               }
+         for (var window: ArtOfIllusion.getWindows()) {
+            if (window instanceof LayoutWindow view && view.getScene() == this.theScene) {
+               log.info("Matching LayoutWindow found");
+               this.layout = view;
+               break;
             }
          }
       }
