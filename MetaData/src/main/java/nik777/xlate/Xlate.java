@@ -1,5 +1,8 @@
 package nik777.xlate;
 
+import lombok.extern.slf4j.Slf4j;
+
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -7,12 +10,12 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+@Slf4j
 public class Xlate {
    protected String namespace;
    protected String elem;
@@ -199,7 +202,7 @@ public class Xlate {
                               valType = Class.forName(val);
                            }
                         } catch (Exception e) {
-                           System.out.println("Error finding type: " + e);
+                           log.atError().setCause(e).log("Error finding type: {}", e.getMessage());
                            valType = Object.class;
                         }
                      } else {
@@ -247,10 +250,10 @@ public class Xlate {
 
                         this.copy(xml, subObj, null, null);
                      } else {
-                        System.out.println("Obj is null and cannot create");
+                        log.error("Obj is null and cannot create");
                      }
                   } catch (Exception e) {
-                     System.out.println("Xlate.read: error creating subObj: " + e);
+                     log.atError().setCause(e).log("Xlate.read: error creating subObj: {}", e.getMessage());
                   }
                }
             }
@@ -288,10 +291,8 @@ public class Xlate {
             } else if (List.class.isAssignableFrom(type)) {
                list.add(subObj != null ? subObj : value);
             }
-         } catch (IllegalArgumentException e) {
-            System.out.println("Xlate.read: error: " + e);
          } catch (Exception e) {
-            System.out.println("Xlate.read: error: " + e);
+            log.atError().setCause(e).log("Xlate.read: error: {}", e.getMessage());
          }
       }
    }
@@ -436,7 +437,7 @@ public class Xlate {
             }
 
             if (val == obj) {
-               System.out.println("Xlate: loop detected: val=" + val);
+               log.error("Xlate: loop detected: val = {}", val);
                return;
             }
 
@@ -502,38 +503,6 @@ public class Xlate {
 
          xml.flush();
       }
-   }
-
-   public static void copy(Map values, Object obj) throws IllegalArgumentException {
-      String name = null;
-      Object value = null;
-      Entry entry = null;
-
-      for (Entry var8 : values.entrySet()) {
-         name = (String)var8.getKey();
-         value = var8.getValue();
-         if (name != null && value != null) {
-            set(obj, name, value);
-         }
-      }
-   }
-
-   public static Map copy(Object obj, Map values) throws IllegalArgumentException {
-      if (values == null) {
-         values = new HashMap(32);
-      }
-
-      Class type = obj.getClass();
-      Field[] fields = type.getFields();
-      int maxfield = fields.length;
-      String name = null;
-
-      for (int x = 0; x < maxfield; x++) {
-         name = fields[x].getName();
-         values.put(name, getObject(obj, name));
-      }
-
-      return values;
    }
 
    public static void copy(Object from, Object to) throws IllegalArgumentException {
@@ -682,7 +651,7 @@ public class Xlate {
             }
          }
       } catch (Exception e) {
-         System.out.println("Xlate.set (field): " + e);
+         log.atError().setCause(e).log("Xlate.set (field): error: {}", e.getMessage());
       }
 
       try {
@@ -790,6 +759,7 @@ public class Xlate {
 
    public static Object getObject(Object obj, String name) throws IllegalArgumentException {
       Class type = obj.getClass();
+
 
       try {
          Field field = type.getField(name);
