@@ -298,26 +298,17 @@ public class Xlate {
             } else if (List.class.isAssignableFrom(type)) {
                list.add(subObj != null ? subObj : value);
             }
-         } catch (Exception e) {
+         } catch (IllegalArgumentException e) {
             log.atError().setCause(e).log("Xlate.read: error: {}", e.getMessage());
          }
       }
    }
 
-   public void copy(Object obj, Writer xml, String container, Map args) throws IOException, IllegalArgumentException {
+   public void copy(Object obj, Writer xml, String container) throws IOException, IllegalArgumentException {
       if (container != null && container.length() > 0) {
          xml.write("\n<");
          xml.write(container);
-         if (args != null && args.size() > 0) {
-            xml.write(" ");
 
-            for (Entry entry : args.entrySet()) {
-               xml.write((String)entry.getKey());
-               xml.write("='");
-               xml.write((String)entry.getValue());
-               xml.write("' ");
-            }
-         }
 
          xml.write(">\n");
       }
@@ -474,7 +465,7 @@ public class Xlate {
                }
 
                xml.write("'>\n");
-               this.copy(val, xml, null, null);
+               this.copy(val, xml, null);
                xml.write("\n\t</");
                xml.write(this.elem);
                xml.write(">");

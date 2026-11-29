@@ -351,7 +351,7 @@ public class MetaObject extends Object3D {
                wout.write("\n<MetaObject name='");
                wout.write((String)var7.getKey());
                wout.write("'>\n");
-               xlate.copy(var7.getValue(), wout, null, null);
+               xlate.copy(var7.getValue(), wout, null);
                wout.write("\n</MetaObject>");
             }
          }

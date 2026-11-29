@@ -272,7 +272,7 @@ public class MetaData implements Plugin, ModellingTool {
 
                     ow = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
                     this.xlate.writeHeader(ow, (byte) 1);
-                    this.xlate.copy(this.valueField.getText(), ow, "MetaData", null);
+                    this.xlate.copy(this.valueField.getText(), ow, "MetaData");
                     ow.flush();
                     return;
                 } catch (IOException e) {
@@ -284,7 +284,7 @@ public class MetaData implements Plugin, ModellingTool {
                         if (ow != null) {
                             ow.close();
                         }
-                    } catch (Exception e) {
+                    } catch (IOException e) {
                     }
                 }
             }
