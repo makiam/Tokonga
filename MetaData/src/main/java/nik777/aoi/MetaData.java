@@ -8,11 +8,13 @@ import buoy.event.CommandEvent;
 import buoy.event.ValueChangedEvent;
 import buoy.event.WidgetEvent;
 import buoy.widget.*;
+import lombok.extern.slf4j.Slf4j;
 import nik777.xlate.Xlate;
 
 import java.io.*;
 import java.util.HashMap;
 
+@Slf4j
 public class MetaData implements Plugin, ModellingTool {
    protected HashMap global;
    protected Xlate xlate;
@@ -212,7 +214,7 @@ public class MetaData implements Plugin, ModellingTool {
                String val = (String)this.xlate.copy(ir, "", "MetaData", null);
                this.valueField.setText(val);
             } catch (IOException e) {
-               System.out.println("MetaData.import: " + e);
+               log.atError().setCause(e).log("MetaData.import: {}", e.getMessage());
                new BStandardDialog("", Translate.text("metaDataLoadError"), BStandardDialog.ERROR).showMessageDialog(parent);
                return;
             }
@@ -255,7 +257,7 @@ public class MetaData implements Plugin, ModellingTool {
                ow.flush();
                return;
             } catch (IOException e) {
-               System.out.println("Metadata.export: " + e);
+               log.atError().setCause(e).log("MetaData.export: {}", e.getMessage());
                new BStandardDialog("", Translate.text("metaDataSaveError"), BStandardDialog.ERROR).showMessageDialog(parent);
                return;
             } finally {
@@ -288,7 +290,7 @@ public class MetaData implements Plugin, ModellingTool {
                this.currMobj.writeToFile(dos, this.scene);
                dos.flush();
             } catch (IOException e) {
-               System.out.println("Metadata.export: " + e);
+               log.atError().setCause(e).log("MetaData.export: {}", e.getMessage());
             } finally {
                try {
                   if (dos != null) {
@@ -304,7 +306,7 @@ public class MetaData implements Plugin, ModellingTool {
          this.currMobj.remove();
          this.removeButton.setEnabled(false);
       }
-   }
+   }  // button(widget) end
 
    public void close() {
       if (this.changed) {
@@ -336,17 +338,17 @@ public class MetaData implements Plugin, ModellingTool {
                   if (map != null) {
                      Object val = map.get("version");
                      if (val == null || !val.toString().equals("0.01")) {
-                        System.out.println("**MetaData.init: version=" + val);
+                        log.info("**MetaData.init: version = {}", val);
                      }
 
                      val = map.get("status");
                      if (val == null || !val.toString().equals("ok")) {
-                        System.out.println("**MetaData.init: status=" + val);
+                        log.info("**MetaData.init: status = {}", val);
                      }
 
                      val = map.get("rev");
                      if (val == null || !val.toString().equals("0.01")) {
-                        System.out.println("MetaData.init: rev=" + val);
+                        log.info("**MetaData.init: revision = {}", val);
                      }
                   }
                }
@@ -358,8 +360,7 @@ public class MetaData implements Plugin, ModellingTool {
             }
          }
       } catch (Exception e) {
-         System.out.println("MetaData.processMessage: " + e);
-         e.printStackTrace(System.out);
+         log.atError().setCause(e).log("MetaData.processMessage: {}", e.getMessage());
       }
    }
 
@@ -388,7 +389,7 @@ public class MetaData implements Plugin, ModellingTool {
 
          this.global.put(key, value);
       } else {
-         System.out.println("MetaData.put: " + key + " = " + value);
+         log.info("MetaData.put: {}:{}", key , value);
          MetaObject mobj = MetaObject.of(scene);
          if (mobj == null) {
             mobj = new MetaObject(scene);
