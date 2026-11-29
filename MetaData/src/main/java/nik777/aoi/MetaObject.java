@@ -24,13 +24,12 @@ import artofillusion.texture.ParameterValue;
 import artofillusion.texture.Texture;
 import artofillusion.texture.TextureMapping;
 import artofillusion.ui.EditingWindow;
-import lombok.extern.slf4j.Slf4j;
-import nik777.xlate.Xlate;
-import nik777.xlate.XmlStreamParser;
-
 import java.io.*;
 import java.util.*;
 import java.util.Map.Entry;
+import lombok.extern.slf4j.Slf4j;
+import nik777.xlate.Xlate;
+import nik777.xlate.XmlStreamParser;
 
 @Slf4j
 public class MetaObject extends Object3D {
@@ -120,8 +119,8 @@ public class MetaObject extends Object3D {
                   xlate = new Xlate("aoi", "MetaValue");
                }
 
-               result = xlate.copy(in, result, null, null);
-            } catch (Exception e) {
+               result = xlate.copy(in, result, null);
+            } catch (IOException | IllegalArgumentException e) {
                System.out.println("MetaObject.get: " + e.toString());
             }
 

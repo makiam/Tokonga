@@ -11,9 +11,6 @@
 
 package nik777.xlate;
 
-import lombok.extern.slf4j.Slf4j;
-
-
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -25,6 +22,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class Xlate {
@@ -61,13 +59,13 @@ public class Xlate {
       }
    }
 
-   public Object copy(Reader xml, Object obj, String container, Map args) throws IOException, IllegalArgumentException {
+   public Object copy(Reader xml, Object obj, String container) throws IOException, IllegalArgumentException {
       XmlStreamParser xmls = new XmlStreamParser();
       xmls.open(xml);
-      return this.copy(xmls, obj, container, args);
+      return this.copy(xmls, obj, container);
    }
 
-   public Object copy(XmlStreamParser xml, Object obj, String container, Map args) throws IOException, IllegalArgumentException {
+   public Object copy(XmlStreamParser xml, Object obj, String container) throws IOException, IllegalArgumentException {
       String val = null;
       String typeName = null;
       int elemCount = -1;
@@ -80,9 +78,6 @@ public class Xlate {
          while (xml.next() == 4) {
             String att = xml.value();
             val = xml.nextValue();
-            if (args != null) {
-               args.put(att, val);
-            }
 
             if (att.equals("type")) {
                ;
@@ -213,7 +208,7 @@ public class Xlate {
                            } else {
                               valType = Class.forName(val);
                            }
-                        } catch (Exception e) {
+                        } catch (ClassNotFoundException e) {
                            log.atError().setCause(e).log("Error finding type: {}", e.getMessage());
                            valType = Object.class;
                         }
@@ -248,7 +243,7 @@ public class Xlate {
                               subObj = valType.newInstance();
                            }
 
-                           this.copy(xml, subObj, null, null);
+                           this.copy(xml, subObj, null);
                         }
                         break;
                      }
@@ -260,11 +255,11 @@ public class Xlate {
                            subObj = obj;
                         }
 
-                        this.copy(xml, subObj, null, null);
+                        this.copy(xml, subObj, null);
                      } else {
                         log.error("Obj is null and cannot create");
                      }
-                  } catch (Exception e) {
+                  } catch (IOException | ReflectiveOperationException | NegativeArraySizeException | SecurityException e) {
                      log.atError().setCause(e).log("Xlate.read: error creating subObj: {}", e.getMessage());
                   }
                }

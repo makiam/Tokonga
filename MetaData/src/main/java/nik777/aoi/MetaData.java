@@ -19,14 +19,12 @@ import buoy.event.CommandEvent;
 import buoy.event.ValueChangedEvent;
 import buoy.event.WidgetEvent;
 import buoy.widget.*;
-import lombok.extern.slf4j.Slf4j;
-import nik777.xlate.Xlate;
-
-import javax.swing.*;
 import java.awt.*;
 import java.io.*;
 import java.util.HashMap;
-import java.util.Map;
+import javax.swing.*;
+import lombok.extern.slf4j.Slf4j;
+import nik777.xlate.Xlate;
 
 @Slf4j
 public class MetaData implements Plugin, ModellingTool {
@@ -232,7 +230,7 @@ public class MetaData implements Plugin, ModellingTool {
                     file = fc.getSelectedFile();
                     filename = file.getName();
                     InputStreamReader ir = new InputStreamReader(new FileInputStream(file), "UTF-8");
-                    String val = (String) this.xlate.copy(ir, "", "MetaData", null);
+                    String val = (String) this.xlate.copy(ir, "", "MetaData");
                     this.valueField.setText(val);
                 } catch (IOException e) {
                     log.atError().setCause(e).log("MetaData.import: {}", e.getMessage());
