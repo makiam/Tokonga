@@ -95,11 +95,11 @@ public class MetaObject extends Object3D {
          }
       }
 
-      if (this.layout != null) {
-         this.layout.setModified();
-      } else {
-         System.out.println("MetaObject.put: no layout found for " + this.theScene);
-      }
+       if (this.layout == null) {
+          log.info("MetaObject.put: no layout found for {}", this.theScene);
+       } else {
+          this.layout.setModified();
+       }
    }
 
    public Object get(String name, Object obj) {
@@ -121,7 +121,7 @@ public class MetaObject extends Object3D {
 
                result = xlate.copy(in, result, null);
             } catch (IOException | IllegalArgumentException e) {
-               System.out.println("MetaObject.get: " + e.toString());
+               log.atError().setCause(e).log("MetaObject.get: {}", e.getMessage());
             }
 
             if (result != null) {
@@ -189,7 +189,7 @@ public class MetaObject extends Object3D {
          }
       } catch (Exception e) {
          err = e.toString();
-         System.out.println("MetaObject.find: Error casting list to result: " + e);
+         log.atError().setCause(e).log("MetaObject.find: Error casting list to result: {}", e.getMessage());
       }
 
       throw new RuntimeException("MetaObject.find: cannot cast list to result: " + err);
@@ -331,7 +331,8 @@ public class MetaObject extends Object3D {
       }
 
       if (this == extent.get(theScene)) {
-         System.out.println("MetaObject: writing to file...");
+         log.info("MetaObject: writing to file...");
+
          super.writeToFile(out, theScene);
          OutputStreamWriter wout = new OutputStreamWriter(out, "UTF-8");
          wout.write("<MetaData>\n");
@@ -370,7 +371,8 @@ public class MetaObject extends Object3D {
 
       if (!extent.containsKey(theScene)) {
          extent.put(theScene, this);
-         System.out.println("MetaObject: reading from file...");
+         log.info("MetaObject: reading from file...");
+
          this.values = new HashMap(32);
          this.src = new HashMap(32);
          XmlStreamParser xml = new XmlStreamParser();
