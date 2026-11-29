@@ -17,6 +17,7 @@ import java.util.Map.Entry;
 
 @Slf4j
 public class Xlate {
+
    protected String namespace;
    protected String elem;
    public static final byte DETAIL_XML_HEADER = 1;
@@ -152,7 +153,7 @@ public class Xlate {
                if (xml.value().equals(this.elem)) {
                   while (xml.next() == 4) {
                      val = xml.value();
-                     if (val.equals("name")) {
+                     if (val.equals(NAME)) {
                         name = xml.nextValue();
                      } else if (val.equals("value")) {
                         value = xml.nextValue();
@@ -445,7 +446,7 @@ public class Xlate {
             xml.write(this.elem);
             xml.write(" ");
             if (name != null && name.length() > 0) {
-               xml.write("name");
+               xml.write(NAME);
                xml.write("='");
                xml.write(name);
                xml.write("' ");
