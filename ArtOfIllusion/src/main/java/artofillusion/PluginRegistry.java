@@ -25,6 +25,7 @@ import java.net.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.MessageFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.zip.*;
@@ -375,7 +376,7 @@ public class PluginRegistry {
     public static Object invokeExportedMethod(String id, Object... args) throws NoSuchMethodException, InvocationTargetException {
         ExportInfo info = exports.get(id);
         if (info == null) {
-            throw new NoSuchMethodException("There is no exported method with id=" + id);
+            throw new NoSuchMethodException("There is no exported method with id = " + id);
         }
 
         // Try to find a method to invoke.
@@ -393,9 +394,13 @@ public class PluginRegistry {
                 throw new InvocationTargetException(ex);
             }
         }
-        throw new NoSuchMethodException("No method found which matches the specified name and argument types.");
+        throw new PluginMethodMissedException(info, args.length);
     }
-
+    static class PluginMethodMissedException extends NoSuchMethodException {
+        public PluginMethodMissedException(ExportInfo info, int arity) {
+            super( MessageFormat.format("No method found which matches the specified name {0} and arguments arity {1} in {2}.", info.method, arity, info.className));
+        }
+    }
     /**
      * This class is used to store information about the content of a jar file during initialization.
      */

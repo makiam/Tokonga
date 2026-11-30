@@ -542,6 +542,7 @@ public class ScriptEditor extends JFrame implements ChangeListener {
                 script.setProperty("out", capture);
                 script.setProperty("undo", new MethodClosure(ScriptEditor.this.layout, "undoCommand"));
                 script.setProperty("redo", new MethodClosure(ScriptEditor.this.layout, "redoCommand"));
+                script.setProperty("run", new MethodClosure(PluginRegistry.class, "invokeExportedMethod"));
                 script.setProperty("log", new LoggerClosure(null));
                 script.run();
             } catch (Throwable ex) {
