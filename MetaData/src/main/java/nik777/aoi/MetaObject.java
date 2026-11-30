@@ -40,7 +40,7 @@ public class MetaObject extends Object3D {
     protected static Map<Scene, MetaObject> extent = new HashMap<>();
     protected static Xlate xlate;
     protected static WireframeMesh mesh = null;
-    @Getter
+
     private static final BoundingBox bounds = new BoundingBox(-0.25, 0.25, -0.25, 0.25, 0.0, 0.0);
     protected Map<String, String> src;
     protected Map<String, Object> values = new HashMap<>();
@@ -224,6 +224,11 @@ public class MetaObject extends Object3D {
     }
 
     public void copyObject(Object3D obj) {
+    }
+    
+    @Override
+    public BoundingBox getBounds() {
+        return bounds;
     }
 
     public void setSize(double xsize, double ysize, double zsize) {

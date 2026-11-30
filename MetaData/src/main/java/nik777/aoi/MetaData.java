@@ -21,6 +21,8 @@ import buoy.event.WidgetEvent;
 import buoy.widget.*;
 import java.awt.*;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
+
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.*;
@@ -63,6 +65,8 @@ public class MetaData implements Plugin, ModellingTool {
             this.valueField.setEditable(true);
             this.valueField.setWrapStyle(BTextArea.WRAP_WORD);
             this.valueField.addEventLink(ValueChangedEvent.class, this, "valueChanged");
+            this.valueField.getComponent().setFont(this.valueField.getComponent().getFont().deriveFont(12f));
+
             BScrollPane scroll = new BScrollPane(BScrollPane.SCROLLBAR_NEVER, BScrollPane.SCROLLBAR_AS_NEEDED);
             scroll.setContent(this.valueField);
             this.saveButton = Translate.button("save", this, "button");
@@ -227,10 +231,7 @@ public class MetaData implements Plugin, ModellingTool {
 
                 this.valueField.setText("");
 
-                try {
-                    file = fc.getSelectedFile();
-                    filename = file.getName();
-                    InputStreamReader ir = new InputStreamReader(new FileInputStream(file), "UTF-8");
+                try(InputStreamReader ir = new InputStreamReader(new FileInputStream(fc.getSelectedFile()), StandardCharsets.UTF_8)) {
                     String val = (String) this.xlate.copy(ir, "", "MetaData");
                     this.valueField.setText(val);
                 } catch (IOException e) {
@@ -271,7 +272,7 @@ public class MetaData implements Plugin, ModellingTool {
                         }
                     }
 
-                    ow = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
+                    ow = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
                     this.xlate.writeHeader(ow, (byte) 1);
                     this.xlate.copy(this.valueField.getText(), ow, "MetaData");
                     ow.flush();
@@ -340,46 +341,34 @@ public class MetaData implements Plugin, ModellingTool {
         this.scene = null;
     }
 
-    public void processMessage(int msg, Object[] args) {
-        try {
-            switch (msg) {
-                case 0:
-                case 1:
-                default:
-                    break;
-                case 2: {
-                    HashMap map = new HashMap();
-                    Scene scene = ((LayoutWindow) args[0]).getScene();
-                    MetaObject mobj = MetaObject.of(scene);
-                    if (mobj != null) {
-                        mobj.get("test", map);
-                        if (map != null) {
-                            Object val = map.get("version");
-                            if (val == null || !val.toString().equals("0.01")) {
-                                log.info("**MetaData.init: version = {}", val);
-                            }
-
-                            val = map.get("status");
-                            if (val == null || !val.toString().equals("ok")) {
-                                log.info("**MetaData.init: status = {}", val);
-                            }
-
-                            val = map.get("rev");
-                            if (val == null || !val.toString().equals("0.01")) {
-                                log.info("**MetaData.init: revision = {}", val);
-                            }
-                        }
-                    }
-                    break;
-                }
-                case 3: {
-                    Scene scene = ((LayoutWindow) args[0]).getScene();
-                    MetaObject.release(scene);
-                }
+    @Override
+    public void onSceneWindowCreated(LayoutWindow view) {
+        log.info("Meta Plugin on Scene Window created");
+        Map<String, Object> map = new HashMap<>();
+        var meta = MetaObject.of(view.getScene());
+        if (meta != null) {
+            meta.get("test", map);
+            Object val = map.get("version");
+            if (val == null || !val.toString().equals("0.01")) {
+                log.info("**MetaData.init: version = {}", val);
             }
-        } catch (Exception e) {
-            log.atError().setCause(e).log("MetaData.processMessage: {}", e.getMessage());
+
+            val = map.get("status");
+            if (val == null || !val.toString().equals("ok")) {
+                log.info("**MetaData.init: status = {}", val);
+            }
+
+            val = map.get("rev");
+            if (val == null || !val.toString().equals("0.01")) {
+                log.info("**MetaData.init: revision = {}", val);
+            }
         }
+    }
+
+    @Override
+    public void onSceneWindowClosing(LayoutWindow layout) {
+        log.info("Meta Plugin on Scene Window closing");
+        MetaObject.release(layout.getScene());
     }
 
     @SuppressWarnings("unused")
@@ -402,7 +391,7 @@ public class MetaData implements Plugin, ModellingTool {
     public void put(Scene scene, String key, Object value) {
         if (scene == null) {
             if (this.global != null) {
-                this.global = new HashMap(64);
+                this.global = new HashMap<>(64);
             }
 
             this.global.put(key, value);
