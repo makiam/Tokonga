@@ -22,13 +22,14 @@ import buoy.widget.*;
 import java.awt.*;
 import java.io.*;
 import java.util.HashMap;
+import java.util.Map;
 import javax.swing.*;
 import lombok.extern.slf4j.Slf4j;
 import nik777.xlate.Xlate;
 
 @Slf4j
 public class MetaData implements Plugin, ModellingTool {
-    protected HashMap global;
+    protected Map<String, Object> global;
     protected Xlate xlate;
     protected BDialog dlg;
     protected ColumnContainer content;
@@ -43,7 +44,7 @@ public class MetaData implements Plugin, ModellingTool {
     protected BButton newButton;
     protected Scene scene;
     protected MetaObject currMobj;
-    protected HashMap metamap = new HashMap(32);
+    protected Map<String, Object> metamap = new HashMap<>();
     protected boolean changed = false;
     protected static final String[] yesno = new String[]{Translate.text("Yes"), Translate.text("No")};
 
@@ -96,7 +97,7 @@ public class MetaData implements Plugin, ModellingTool {
             this.currMobj.get("nik777.aoi.MetaData", this.metamap);
 
             for (var entry : this.metamap.entrySet()) {
-                this.keyChoice.add((String) entry.getKey());
+                this.keyChoice.add(entry.getKey());
             }
 
             this.removeButton.setEnabled(true);
