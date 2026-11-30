@@ -7,3 +7,4 @@ project(':PreferencesPlugin').projectDir = new File('Preferences')
 //include(':SPManager')
 //include(':PostInstall')
 
+include(':MetaData')
