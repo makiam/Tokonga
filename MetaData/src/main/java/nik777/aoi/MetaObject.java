@@ -41,9 +41,9 @@ public class MetaObject extends Object3D {
     protected static Xlate xlate;
     protected static WireframeMesh mesh = null;
     @Getter
-    private static BoundingBox bounds = new BoundingBox(-0.25, 0.25, -0.25, 0.25, 0.0, 0.0);
-    protected HashMap src;
-    protected HashMap values;
+    private static final BoundingBox bounds = new BoundingBox(-0.25, 0.25, -0.25, 0.25, 0.0, 0.0);
+    protected Map<String, String> src;
+    protected Map<String, Object> values = new HashMap<>();
     protected LayoutWindow layout;
     protected Scene theScene;
 
@@ -68,9 +68,6 @@ public class MetaObject extends Object3D {
     }
 
     public void put(String name, Object data) {
-        if (this.values == null) {
-            this.values = new HashMap(64);
-        }
 
         if (data == null) {
             this.values.remove(name);
@@ -106,7 +103,7 @@ public class MetaObject extends Object3D {
         }
 
         if (this.src != null && obj != null) {
-            String xml = (String) this.src.get(name);
+            String xml = this.src.get(name);
             if (xml != null && xml.length() != 0) {
                 result = obj;
 
@@ -136,7 +133,7 @@ public class MetaObject extends Object3D {
     }
 
     public Object find(String match, Object result) {
-        String pref = null;
+        String pref;
         String suff = null;
         int wild = match.indexOf(".*");
         if (wild > 0) {
@@ -150,7 +147,7 @@ public class MetaObject extends Object3D {
             pref = match + '.';
         }
 
-        ArrayList list = new ArrayList(64);
+        List<String> list = new ArrayList<>();
 
         for (String key : this.values.keySet()) {
             if (key.startsWith(pref) && (suff == null || key.endsWith(suff))) {
@@ -194,31 +191,30 @@ public class MetaObject extends Object3D {
 
     public Set getEntries() {
         Set entries = new HashSet();
-        if (this.src.size() > 0) {
+
+        if(this.src != null) {
             entries.addAll(this.src.entrySet());
         }
-
-        if (this.values.size() > 0) {
-            entries.addAll(this.values.entrySet());
-        }
+        entries.addAll(this.values.entrySet());
 
         return entries;
     }
 
     public void remove() {
-        if (this.theScene != null) {
-            this.put("test", null);
-            this.values.clear();
-            this.src.clear();
-            extent.remove(this.theScene);
-            int max = this.theScene.getNumObjects();
+        if (this.theScene == null) {
+            return;
+        }
+        this.put("test", null);
+        this.values.clear();
+        this.src.clear();
+        extent.remove(this.theScene);
+        int max = this.theScene.getNumObjects();
 
-            for (int i = 0; i < max; i++) {
-                ObjectInfo info = this.theScene.getObject(i);
-                if (info.object == this) {
-                    this.layout.removeObject(i, null);
-                    break;
-                }
+        for (int i = 0; i < max; i++) {
+            ObjectInfo info = this.theScene.getObject(i);
+            if (info.object == this) {
+                this.layout.removeObject(i, null);
+                break;
             }
         }
     }
@@ -300,9 +296,6 @@ public class MetaObject extends Object3D {
     }
 
     public void writeToFile(DataOutputStream out, Scene theScene) throws IOException {
-        if (extent == null) {
-            extent = new HashMap(16);
-        }
 
         if (xlate == null) {
             xlate = new Xlate("aoi", "MetaValue");
@@ -343,56 +336,54 @@ public class MetaObject extends Object3D {
     public MetaObject(DataInputStream in, Scene theScene) throws IOException {
         super(in, theScene);
         this.theScene = theScene;
-        if (extent == null) {
-            extent = new HashMap(16);
+
+        if (extent.containsKey(theScene)) {
+            return;
         }
+        extent.put(theScene, this);
+        log.info("MetaObject: reading from file...");
 
-        if (!extent.containsKey(theScene)) {
-            extent.put(theScene, this);
-            log.info("MetaObject: reading from file...");
+        this.values = new HashMap();
+        this.src = new HashMap();
+        XmlStreamParser xml = new XmlStreamParser();
+        xml.open(in, "UTF-8");
+        String name = null;
+        StringBuffer result = new StringBuffer();
 
-            this.values = new HashMap(32);
-            this.src = new HashMap(32);
-            XmlStreamParser xml = new XmlStreamParser();
-            xml.open(in, "UTF-8");
-            String name = null;
-            StringBuffer result = new StringBuffer();
+        while (xml.next(2)) {
+            name = xml.value();
+            if (name.equals("MetaObject")) {
+                result.setLength(0);
+                name = null;
 
-            while (xml.next(2)) {
-                name = xml.value();
-                if (name.equals("MetaObject")) {
-                    result.setLength(0);
-                    name = null;
+                while (xml.next() == 4) {
+                    if (xml.value().equals("name")) {
+                        name = xml.nextValue();
+                        break;
+                    }
+                }
 
-                    while (xml.next() == 4) {
-                        if (xml.value().equals("name")) {
-                            name = xml.nextValue();
+                while (name != null) {
+                    String snippet;
+                    if (xml.type() == 0 && xml.next() == 3) {
+                        if (xml.value().equals("MetaObject")) {
                             break;
                         }
+
+                        snippet = xml.snippet(3, 0);
+                    } else {
+                        snippet = xml.snippet(2, 3);
+                        xml.next(0);
                     }
 
-                    while (name != null) {
-                        String snippet;
-                        if (xml.type() == 0 && xml.next() == 3) {
-                            if (xml.value().equals("MetaObject")) {
-                                break;
-                            }
-
-                            snippet = xml.snippet(3, 0);
-                        } else {
-                            snippet = xml.snippet(2, 3);
-                            xml.next(0);
-                        }
-
-                        result.append(snippet);
-                    }
-
-                    if (name != null) {
-                        this.src.put(name, result.toString());
-                    }
-                } else {
-                    xml.next(0);
+                    result.append(snippet);
                 }
+
+                if (name != null) {
+                    this.src.put(name, result.toString());
+                }
+            } else {
+                xml.next(0);
             }
         }
     }
