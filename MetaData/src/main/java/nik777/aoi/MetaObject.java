@@ -29,7 +29,6 @@ import java.io.*;
 import java.util.*;
 import java.util.Map.Entry;
 
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import nik777.xlate.Xlate;
 import nik777.xlate.XmlStreamParser;
@@ -192,7 +191,7 @@ public class MetaObject extends Object3D {
     public Set getEntries() {
         Set entries = new HashSet();
 
-        if(this.src != null) {
+        if (this.src != null) {
             entries.addAll(this.src.entrySet());
         }
         entries.addAll(this.values.entrySet());
@@ -225,7 +224,7 @@ public class MetaObject extends Object3D {
 
     public void copyObject(Object3D obj) {
     }
-    
+
     @Override
     public BoundingBox getBounds() {
         return bounds;

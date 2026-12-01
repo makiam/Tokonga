@@ -22,7 +22,6 @@ import buoy.widget.*;
 import java.awt.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.*;
@@ -72,7 +71,7 @@ public class MetaData implements Plugin, ModellingTool {
             this.saveButton = Translate.button("save", this, "button");
             this.exportButton = Translate.button("export", this, "button");
             this.importButton = Translate.button("import", this, "button");
-            this.removeButton = Translate.button("removeAll", this, "button");
+            this.removeButton = Translate.button("metadata:removeAll", this, "button");
             this.deleteButton = new BButton(Translate.text("delete"));
             this.deleteButton.addEventLink(CommandEvent.class, this, "button");
             RowContainer buttons = new RowContainer();
@@ -83,7 +82,7 @@ public class MetaData implements Plugin, ModellingTool {
             buttons.add(this.removeButton);
             this.content = new ColumnContainer();
             RowContainer row = new RowContainer();
-            row.add(Translate.label("name"), new LayoutInfo(LayoutInfo.WEST, LayoutInfo.HORIZONTAL));
+            row.add(Translate.label("metadata:name"), new LayoutInfo(LayoutInfo.WEST, LayoutInfo.HORIZONTAL));
             row.add(this.keyChoice);
             row.add(this.newButton = Translate.button("new", this, "button"));
             this.content.add(row);
@@ -117,7 +116,7 @@ public class MetaData implements Plugin, ModellingTool {
             this.keyChanged();
         }
 
-        this.dlg = new BDialog(window, "MetaData", true);
+        this.dlg = new BDialog(window, Translate.text("metadata:editorTitle"), true);
         this.dlg.setContent(this.content);
         this.dlg.pack();
         this.dlg.setVisible(true);
@@ -150,7 +149,7 @@ public class MetaData implements Plugin, ModellingTool {
 
     public void onNewButton() {
         Component window = this.dlg.getComponent();
-        JOptionPane.showInputDialog(window, Translate.text("New Metadata Key:"), "Art Of Illusion", JOptionPane.QUESTION_MESSAGE);
+        JOptionPane.showInputDialog(window, Translate.text("metadata:newKey"), "Art Of Illusion", JOptionPane.QUESTION_MESSAGE);
     }
 
     public void onSaveButton() {
@@ -163,7 +162,7 @@ public class MetaData implements Plugin, ModellingTool {
         if (widget == this.newButton) {
             if (this.keyChoice.getItemCount() == 0 || this.keyChoice.getSelectedIndex() != -1) {
                 this.nameField.setText("");
-                ComponentsDialog dlg = new ComponentsDialog(parent, Translate.text("New Metadata Key:"), new Widget[]{this.nameField}, new String[]{"Name: "});
+                ComponentsDialog dlg = new ComponentsDialog(parent, Translate.text("metadata:newKey"), new Widget[]{this.nameField}, new String[]{"Name: "});
                 if (dlg.clickedOk()) {
                     this.keyChoice.add(this.nameField.getText());
                     this.keyChoice.setSelectedValue(this.nameField.getText());
@@ -185,7 +184,7 @@ public class MetaData implements Plugin, ModellingTool {
         } else if (widget == this.deleteButton) {
             if (this.deleteButton.getText().equals(Translate.text("delete"))) {
                 int choice = new BStandardDialog(
-                        Translate.text("Confirm"), Translate.text("deleteMetaData", this.keyChoice.getSelectedValue()), BStandardDialog.QUESTION
+                        Translate.text("Confirm"), Translate.text("metadata:deleteMetaData", this.keyChoice.getSelectedValue()), BStandardDialog.QUESTION
                 ).showOptionDialog(parent, yesno, yesno[1]);
                 if (choice == 1) {
                     return;
@@ -212,7 +211,7 @@ public class MetaData implements Plugin, ModellingTool {
             this.importButton.setEnabled(false);
             this.deleteButton.setText(Translate.text("delete"));
         } else if (widget == this.importButton) {
-            BFileChooser fc = new BFileChooser(BFileChooser.OPEN_FILE, Translate.text("importMetaData"));
+            BFileChooser fc = new BFileChooser(BFileChooser.OPEN_FILE, Translate.text("metadata:importMetaData"));
             String filename = (String) this.keyChoice.getSelectedValue();
             int cut = filename.lastIndexOf(".");
             if (cut > 0) {
@@ -231,7 +230,7 @@ public class MetaData implements Plugin, ModellingTool {
 
                 this.valueField.setText("");
 
-                try(InputStreamReader ir = new InputStreamReader(new FileInputStream(fc.getSelectedFile()), StandardCharsets.UTF_8)) {
+                try (InputStreamReader ir = new InputStreamReader(new FileInputStream(fc.getSelectedFile()), StandardCharsets.UTF_8)) {
                     String val = (String) this.xlate.copy(ir, "", "MetaData");
                     this.valueField.setText(val);
                 } catch (IOException e) {
@@ -293,7 +292,7 @@ public class MetaData implements Plugin, ModellingTool {
         } else if (widget == this.removeButton) {
             int choice = new BStandardDialog(
                     Translate.text("Confirm"),
-                    Translate.text("removeAllMetaData: ") + "\nThis will delete *ALL* metadata from the scene - including render profiles, etc.",
+                    Translate.text("metadata:removeAllWarn"),
                     BStandardDialog.QUESTION).showOptionDialog(parent, yesno, yesno[1]);
             if (choice == 1) {
                 return;

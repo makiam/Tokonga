@@ -108,30 +108,30 @@ public class Xlate {
       ClassLoader loader = type.getClassLoader();
       if (elemType != null) {
          if (elemType == int.class) {
-            iarray = (int[])obj;
+            iarray = (int[]) obj;
          } else if (elemType == long.class) {
-            larray = (long[])obj;
+            larray = (long[]) obj;
          } else if (elemType == float.class) {
-            farray = (float[])obj;
+            farray = (float[]) obj;
          } else if (elemType == double.class) {
-            darray = (double[])obj;
+            darray = (double[]) obj;
          } else if (elemType == short.class) {
-            sarray = (short[])obj;
+            sarray = (short[]) obj;
          } else if (elemType == byte.class) {
-            barray = (byte[])obj;
+            barray = (byte[]) obj;
          } else if (elemType == char.class) {
-            carray = (char[])obj;
+            carray = (char[]) obj;
          } else if (elemType == boolean.class) {
-            tfarray = (boolean[])obj;
+            tfarray = (boolean[]) obj;
          } else {
-            oarray = (Object[])obj;
+            oarray = (Object[]) obj;
          }
       }
 
       if (Map.class.isAssignableFrom(type)) {
-         map = (Map)obj;
+         map = (Map) obj;
       } else if (List.class.isAssignableFrom(type)) {
-         list = (List)obj;
+         list = (List) obj;
       }
 
       String name = null;
@@ -339,44 +339,44 @@ public class Xlate {
          int maxval;
          if (valType != null) {
             if (valType == int.class) {
-               iarray = (int[])obj;
+               iarray = (int[]) obj;
                maxval = iarray.length;
             } else if (valType == long.class) {
-               larray = (long[])obj;
+               larray = (long[]) obj;
                maxval = larray.length;
             } else if (valType == long.class) {
-               larray = (long[])obj;
+               larray = (long[]) obj;
                maxval = larray.length;
             } else if (valType == float.class) {
-               farray = (float[])obj;
+               farray = (float[]) obj;
                maxval = farray.length;
             } else if (valType == double.class) {
-               darray = (double[])obj;
+               darray = (double[]) obj;
                maxval = darray.length;
             } else if (valType == short.class) {
-               sarray = (short[])obj;
+               sarray = (short[]) obj;
                maxval = sarray.length;
             } else if (valType == byte.class) {
-               barray = (byte[])obj;
+               barray = (byte[]) obj;
                maxval = barray.length;
             } else if (valType == char.class) {
-               carray = (char[])obj;
+               carray = (char[]) obj;
                maxval = carray.length;
             } else if (valType == boolean.class) {
-               tfarray = (boolean[])obj;
+               tfarray = (boolean[]) obj;
                maxval = tfarray.length;
             } else {
-               oarray = (Object[])obj;
+               oarray = (Object[]) obj;
                maxval = oarray.length;
             }
          } else if (type == String.class) {
             maxval = 1;
          } else if (Map.class.isAssignableFrom(type)) {
-            map = (Map)obj;
+            map = (Map) obj;
             iter = map.entrySet().iterator();
             maxval = map.size();
          } else if (List.class.isAssignableFrom(type)) {
-            list = (List)obj;
+            list = (List) obj;
             iter = list.iterator();
             maxval = list.size();
          } else {
@@ -417,7 +417,7 @@ public class Xlate {
                }
 
                if (map != null) {
-                  entry = (Entry)iter.next();
+                  entry = (Entry) iter.next();
                   name = entry.getKey().toString();
                   val = entry.getValue();
                } else if (list != null) {
@@ -474,7 +474,7 @@ public class Xlate {
                xml.write("='");
                xml.write(valType != null ? valType.getName() : String.class.getName());
                xml.write("' ");
-               String sval = val != null ? (String)val : "";
+               String sval = val != null ? (String) val : "";
                if (val != null && sval.length() != 0 && valType == String.class) {
                   xml.write(">\n\t");
                   xml.write(sval);
@@ -669,7 +669,7 @@ public class Xlate {
          if (set != null) {
             cast = set.getParameterTypes()[0];
             if (valType == String.class) {
-               String strValue = (String)value;
+               String strValue = (String) value;
                if (cast == String.class) {
                   arg[0] = value;
                } else if (cast == int.class) {
@@ -730,7 +730,7 @@ public class Xlate {
          Field field = type.getField(name);
          Class valType = field.getType();
          if (valType == String.class) {
-            return (String)field.get(obj);
+            return field.get(obj);
          } else if (valType == int.class) {
             return String.valueOf(field.getInt(obj));
          } else if (valType == boolean.class) {
