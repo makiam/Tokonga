@@ -11,11 +11,16 @@
 package artofillusion;
 
 
+import groovy.lang.Closure;
 import groovy.lang.GroovyShell;
+import groovy.lang.Script;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.codehaus.groovy.control.CompilerConfiguration;
 import org.codehaus.groovy.control.customizers.ImportCustomizer;
+import org.codehaus.groovy.runtime.MethodClosure;
+
+import java.util.Arrays;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AppShell {
@@ -25,7 +30,7 @@ public final class AppShell {
   public static GroovyShell getShell() {
     if (shell == null) {
       CompilerConfiguration config = new CompilerConfiguration();
-
+      config.setScriptBaseClass(AppSceneScript.class.getName());
       ImportCustomizer ic = new ImportCustomizer();
       ic.addStarImports("artofillusion.");
       ic.addStarImports("artofillusion.image.");
@@ -43,4 +48,44 @@ public final class AppShell {
     }
     return shell;
   }
+
+  public static abstract class AppSceneScript extends Script {
+
+    private LayoutWindow window;
+
+    public LayoutWindow getWindow() {
+      return window;
+    }
+
+    public void setWindow(LayoutWindow window) {
+      this.window = window;
+    }
+
+    public Scene getScene() {
+      return getWindow().getScene();
+    }
+
+    public double getTime() {
+      return getScene().getTime();
+    }
+
+    public void setTime(double time) {
+      window.setTime(time);
+    }
+
+    public void undo() {
+      window.undoCommand();
+    }
+
+    public void redo() {
+      window.redoCommand();
+    }
+
+    public AppSceneScript() {
+      super();
+    }
+
+  }
+
+
 }
