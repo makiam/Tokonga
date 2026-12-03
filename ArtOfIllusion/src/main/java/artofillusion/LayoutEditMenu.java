@@ -48,9 +48,8 @@ public final class LayoutEditMenu extends LayoutMenu {
         this.add(redoItem);
         this.addSeparator();
 
-        pasteItem = new BMenuItem(Translate.text("menu.paste"));
+        pasteItem = Translate.menuItem("paste", e -> layout.pasteCommand());
         pasteItem.setEnabled(ArtOfIllusion.getClipboardSize() > 0);
-        pasteItem.getComponent().addActionListener(event -> layout.pasteCommand());
         pasteItem.setIcon(new ImageIcon(Objects.requireNonNull(getClass().getResource("/artofillusion/layout-icons/icons8-paste-16.png"))));
     }
 

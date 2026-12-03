@@ -1,5 +1,5 @@
 /* Copyright (C) 2003-2009 by Peter Eastman
-   Changes copyright (C) 2018-2025 by Maksim Khramov
+   Changes copyright (C) 2018-2026 by Maksim Khramov
 
    This program is free software; you can redistribute it and/or modify it under the
    terms of the GNU General Public License as published by the Free Software
@@ -98,7 +98,7 @@ public class Translate {
 
     /**
      * Get a list of the locales for which we have translations.
-     * @return 
+     * @return
      */
     public static Locale[] getAvailableLocales() {
         return availableLocales.toArray(new Locale[0]);
@@ -194,7 +194,7 @@ public class Translate {
         }
         return item;
     }
-    
+
     public static BMenuItem menuItem(String name, ActionListener al) {
         String command = name;
         try {
@@ -217,7 +217,7 @@ public class Translate {
         item.getComponent().addActionListener(al);
         return item;
     }
-    
+
     /**
      * Get a BCheckBoxMenuItem whose text is given by the property "menu.(name)".
      * If listener is not null, the specified method of it will be added to the BCheckboxMenuItem as an
@@ -232,6 +232,14 @@ public class Translate {
         }
         BCheckBoxMenuItem item = new BCheckBoxMenuItem(command, state);
         item.setActionCommand(name);
+        applyShortcut(name, item);
+        if (listener != null) {
+            item.addEventLink(CommandEvent.class, listener, method);
+        }
+        return item;
+    }
+
+    private static void applyShortcut(String name, BCheckBoxMenuItem item) {
         try {
             String shortcut = getValue(name, MENU_RESOURCE_PREFIX, MENU_SHORTCUT_RESOURCE_SUFFIX);
             if (shortcut.length() > 1 && shortcut.charAt(0) == '^') {
@@ -242,10 +250,6 @@ public class Translate {
         } catch (MissingResourceException ex) {
             log.info("No menu shortcut item resource found for menu: {}", name);
         }
-        if (listener != null) {
-            item.addEventLink(CommandEvent.class, listener, method);
-        }
-        return item;
     }
 
     public static BCheckBoxMenuItem checkboxMenuItem(String name, ActionListener al, boolean state) {
@@ -257,16 +261,7 @@ public class Translate {
         }
         BCheckBoxMenuItem item = new BCheckBoxMenuItem(command, state);
         item.setActionCommand(name);
-        try {
-            String shortcut = getValue(name, MENU_RESOURCE_PREFIX, MENU_SHORTCUT_RESOURCE_SUFFIX);
-            if (shortcut.length() > 1 && shortcut.charAt(0) == '^') {
-                item.setShortcut(new Shortcut(shortcut.charAt(1), Shortcut.DEFAULT_MASK | Shortcut.SHIFT_MASK));
-            } else if (shortcut.length() > 0) {
-                item.setShortcut(new Shortcut(shortcut.charAt(0)));
-            }
-        } catch (MissingResourceException ex) {
-            log.info("No menu shortcut item resource found for menu: {}", name);
-        }
+        applyShortcut(name, item);
         item.getComponent().addActionListener(al);
         return item;
     }
