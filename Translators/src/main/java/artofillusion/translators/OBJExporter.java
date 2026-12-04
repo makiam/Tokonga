@@ -223,12 +223,12 @@ public class OBJExporter {
                 }
             }
             Mat4 trans = info.getCoords().fromLocal();
-            for(var vertex: vertices) {
+            for (var vertex: vertices) {
                 Vec3 v = trans.times(vertex.r);
                 out.println("v " + nf.format(v.x) + " " + nf.format(v.y) + " " + nf.format(v.z));
             }
             if (needNormals) {
-                for(var normal: normals) {
+                for (var normal: normals) {
                     if (normal == null) {
                         out.println("vn 1 0 0");
                     } else {
@@ -243,8 +243,8 @@ public class OBJExporter {
                 Vec2[][] coords = ((UVMapping) ((Object3D) mesh).getTextureMapping()).findFaceTextureCoordinates(mesh);
                 double uscale = (ti.maxU == ti.minU ? 1.0 : 1.0 / (ti.maxU - ti.minU));
                 double vscale = (ti.maxV == ti.minV ? 1.0 : 1.0 / (ti.maxV - ti.minV));
-                for(Vec2[] coord: coords) {
-                    for(Vec2 vec2: coord) {
+                for (Vec2[] coord: coords) {
+                    for (Vec2 vec2: coord) {
                         double u = (vec2.x - ti.minU) * uscale;
                         double v = (vec2.y - ti.minV) * vscale;
                         out.println("vt " + nf.format(u) + " " + nf.format(v));
@@ -274,7 +274,7 @@ public class OBJExporter {
                 Vec2[] coords = ((Mapping2D) ((Object3D) mesh).getTextureMapping()).findTextureCoordinates(mesh);
                 double uscale = (ti.maxU == ti.minU ? 1.0 : 1.0 / (ti.maxU - ti.minU));
                 double vscale = (ti.maxV == ti.minV ? 1.0 : 1.0 / (ti.maxV - ti.minV));
-                for(Vec2 coord: coords) {
+                for (Vec2 coord: coords) {
                     double u = (coord.x - ti.minU) * uscale;
                     double v = (coord.y - ti.minV) * vscale;
                     out.println("vt " + nf.format(u) + " " + nf.format(v));

@@ -1,5 +1,5 @@
 /* Copyright (C) 2002-2007 by Norbert Krieg and Peter Eastman
-   Changes copyright (C) 2017-2025 by Maksim Khramov
+   Changes copyright (C) 2017-2026 by Maksim Khramov
 
    This program is free software; you can redistribute it and/or modify it under the
    terms of the GNU General Public License as published by the Free Software
@@ -34,7 +34,7 @@ public class POVExporter {
     static final int TIGHTNESS = 10;  // = decay rate for the spotlight
     static final char CHAR_REPLACE = '_';
     static final String TEXTURE_NAME_PREFIX = "AOI";  //  prefix of the texture declaration for povray files
-    static final String FIX_SEPARATOR = ".";   // The separator in file names of suffices and prefices
+    static final String FIX_SEPARATOR = ".";   // The separator in file names of suffixes and prefixes
 
     static String exportFileName = "Untitled";
 
@@ -249,7 +249,7 @@ public class POVExporter {
         return "<" + x + "," + y + "," + z + ">";
     }
 
-    static private String cleanName(String oldName) {
+    private static String cleanName(String oldName) {
         StringBuilder workString = new StringBuilder(oldName.trim());
         for (int i = 0; i < workString.length(); i++) {
             char c = workString.charAt(i);
@@ -298,15 +298,6 @@ public class POVExporter {
         write("}", out, indent + 1);
         write("}", out, indent);
 
-        /*
-	  write("emissiveColor "+spec.emissive.getRed()+" "+spec.emissive.getGreen()+" "+spec.emissive.getBlue(), out, indent+2);
-	  write("specularColor "+spec.specular.getRed()+" "+spec.specular.getGreen()+" "+spec.specular.getBlue(), out, indent+2);
-	  write("shininess "+(1.0-spec.roughness), out, indent+2);
-	  write("transparency "+Math.max(spec.transparent.getRed(), Math.max(spec.transparent.getGreen(), spec.transparent.getBlue())), out, indent+2);
-	  write("ambientIntensity 1", out, indent+2);
-	  write("}", out, indent+1);
-	  write("}", out, indent);
-         */
     }
 
     static void writeObjects(Scene theScene, ObjectInfo obj, PrintWriter out, boolean smooth, double tolerance) {
@@ -323,12 +314,12 @@ public class POVExporter {
             //coords.setOrientation(coords.getZDirection().times(-1.0), coords.getUpDirection().times(1.0));
             Vec3 orig = coords.getOrigin();
             String location = "location " + getVec3String(orig);
-            Vec3 zdir = coords.getZDirection();
-            Vec3 updir = coords.getUpDirection();
-            Vec3 rightdir = zdir.cross(updir).times(1.33);
-            String direction = "direction <" + zdir.x + "," + zdir.y + "," + zdir.z + ">";
-            String up = "up <" + updir.x + "," + updir.y + "," + updir.z + ">";
-            String right = "right <" + rightdir.x + "," + rightdir.y + "," + rightdir.z + ">";
+            Vec3 zDir = coords.getZDirection();
+            Vec3 upDir = coords.getUpDirection();
+            Vec3 rightDir = zDir.cross(upDir).times(1.33);
+            String direction = "direction <" + zDir.x + "," + zDir.y + "," + zDir.z + ">";
+            String up = "up <" + upDir.x + "," + upDir.y + "," + upDir.z + ">";
+            String right = "right <" + rightDir.x + "," + rightDir.y + "," + rightDir.z + ">";
             String angle = "angle " + (((SceneCamera) obj.getObject()).getFieldOfView() * 1.33);
             write("camera {", out, 0);
             write("perspective", out, 1);
@@ -343,38 +334,36 @@ public class POVExporter {
                     coords.getUpDirection().cross(coords.getZDirection()).times(1.33).toString());
 
             write("", out, 0);
-        } // Light setting
-        // in extra loop for having it at the beginning of the povray file
-        // Directional Light
-        // in POVRAY it is a very far away point light
-        // i.e. 10000 units should be in most cases far enough
-        else if (obj.getObject() instanceof DirectionalLight) {
+        } else if (obj.getObject() instanceof DirectionalLight light) {
+            // Light setting
+            // in extra loop for having it at the beginning of the povray file
+            // Directional Light
+            // in POV-RAY it is a very far away point light
+            // i.e. 10000 units should be in most cases far enough
             write("// Directional light (simulated as far away point light distance=" + DIRECTIONAL_LIGHT_DISTANCE + "units)", out, 0);
-            DirectionalLight light = (DirectionalLight) obj.getObject();
             ObjectInfo info = obj.duplicate();
             CoordinateSystem coords = info.getCoords();
-            Vec3 zdir = coords.getZDirection();
+            Vec3 zDir = coords.getZDirection();
             float intensity = light.getIntensity();
             RGBColor color = light.getColor().duplicate();
             color.scale(intensity);
-            zdir.normalize(); // to get a defined distance
-            zdir.scale(-DIRECTIONAL_LIGHT_DISTANCE);
+            zDir.normalize(); // to get a defined distance
+            zDir.scale(-DIRECTIONAL_LIGHT_DISTANCE);
             write("// " + info.getName(), out, 0);
             write("light_source {", out, 0);
-            write(getVec3String(zdir), out, 1);
+            write(getVec3String(zDir), out, 1);
             write("color <" + color.getRed() + "," + color.getGreen() + "," + color.getBlue() + ">", out, 1);
             write("parallel", out, 1);
             write("point_at " + getVec3String(new Vec3(0, 0, 0)), out, 1);
             write("}", out, 0);
             write("", out, 0);
 
-            log.debug("Directional Light source --> point light: Position: {}  Color: {}",  zdir, color);
+            log.debug("Directional Light source --> point light: Position: {}  Color: {}",  zDir, color);
 
-        } else if (obj.getObject() instanceof PointLight) {
+        } else if (obj.getObject() instanceof PointLight light) {
             write("// Point light", out, 0);
             write("// decay is different than in Art Of Illusion", out, 0);
             write("// the point light source has actually no \"radius\"", out, 0);
-            PointLight light = (PointLight) obj.getObject();
             ObjectInfo info = obj.duplicate();
             CoordinateSystem coords = info.getCoords();
             Vec3 orig = coords.getOrigin();
@@ -405,21 +394,20 @@ public class POVExporter {
 
             log.debug("Point Light source --> point light: Position: {} FadeDistance: {} FadePower: {}", orig, fadeDistance, fadePower);
 
-        } else if (obj.getObject() instanceof SpotLight) {
+        } else if (obj.getObject() instanceof SpotLight light) {
             write("// Spot light", out, 0);
             write("// the spot light source has actually no \"radius\"", out, 0);
-            SpotLight light = (SpotLight) obj.getObject();
             ObjectInfo info = obj.duplicate();
             CoordinateSystem coords = info.getCoords();
             Vec3 zdir = coords.getZDirection();
             Vec3 orig = coords.getOrigin();
             // get the point to which a spotlight points at (orig + zdir)
-            Vec3 pointat = orig.plus(zdir);
+            Vec3 pointAt = orig.plus(zdir);
             // Adjust Color
             RGBColor color = light.getColor().duplicate();
             float intensity = light.getIntensity();
             color.scale(intensity);
-            // calculating the radius and fallof angle for POVRAY
+            // calculating the radius and falloff angle for POV-RAY
             // not all possibilities of povray's spotlight used
             double radius = light.getAngle() / 2.0 * (1.0 - light.getFalloff());
             double falloff = light.getAngle() / 2.0;
@@ -438,7 +426,7 @@ public class POVExporter {
             write(getVec3String(orig), out, 1);
             write("color <" + color.getRed() + "," + color.getGreen() + "," + color.getBlue() + ">", out, 1);
             write("spotlight", out, 1);
-            write("point_at " + getVec3String(pointat), out, 1);
+            write("point_at " + getVec3String(pointAt), out, 1);
             write("radius " + radius, out, 1);
             write("falloff " + falloff, out, 1);
             write("tightness " + TIGHTNESS, out, 1); // simulates the AoI's behavior
@@ -451,10 +439,10 @@ public class POVExporter {
             write("", out, 0);
 
             log.debug("Spotlight source --> spot light: Position: {} Point at: {} Color {} Radius {} Falloff {} Tightness {} {} Fade Distance {} Fade Powe {}r"
-                    , orig,  pointat, color, radius, falloff, TIGHTNESS, (light.getType() != Light.TYPE_NORMAL ? "shadowless" : ""), fadeDistance, fadePower);
-            
-        } // Cube setting
-        else if (obj.getObject() instanceof Cube) {
+                    , orig,  pointAt, color, radius, falloff, TIGHTNESS, (light.getType() != Light.TYPE_NORMAL ? "shadowless" : ""), fadeDistance, fadePower);
+
+        } else if (obj.getObject() instanceof Cube) {
+            // Cube setting
             write("// Cube settings", out, 0);
             ObjectInfo info = obj.duplicate();
             CoordinateSystem coords = info.getCoords();
@@ -476,11 +464,10 @@ public class POVExporter {
 
             log.debug("Box: Mittelpunkt: {} Größe: {}  Eckpunkte: {}(lu) {}(ro)", orig, size.times(2.0), getVec3String(orig.minus(size)), getVec3String(orig.plus(size)));
 
-        } //  sphere and ellipse setting
-        // (only for testing purposes in an extra loop)
-        else if (obj.getObject() instanceof Sphere) {
+        } else if (obj.getObject() instanceof Sphere sphere) {
+            //  sphere and ellipse setting
+            // (only for testing purposes in an extra loop)
             write("// Sphere settings", out, 0);
-            Sphere sphere = (Sphere) obj.getObject();
             ObjectInfo info = obj.duplicate();
             CoordinateSystem coords = info.getCoords();
             //coords.setOrientation(coords.getZDirection().times(-1.0), coords.getUpDirection().times(1.0));
@@ -502,12 +489,11 @@ public class POVExporter {
             double[] rot = coords.getRotationAngles();
             log.debug("Sphere: Mittelpunkt: {} Größe: {}. Rotation: {} {} {}", orig, size.times(2.0), rot[0], rot[1], rot[2]);
 
-        } // cylinder setting
-        // will be transkripted to a cone object
-        // (only for testing purposes in an extra loop)
-        else if (obj.getObject() instanceof Cylinder) {
+        } else if (obj.getObject() instanceof Cylinder cyl) {
+            // cylinder setting
+            // will be transkripted to a cone object
+            // (only for testing purposes in an extra loop)
             write("// Cylinder settings", out, 0);
-            Cylinder cyl = (Cylinder) obj.getObject();
             ObjectInfo info = obj.duplicate();
             CoordinateSystem coords = info.getCoords();
             Vec3 orig = coords.getOrigin();
@@ -531,11 +517,12 @@ public class POVExporter {
             double[] rot = coords.getRotationAngles();
             log.debug("Cone: Mittelpunkt: {} Größe: {}. Rotation: {} {} {}", orig, size.times(2.0), rot[0], rot[1], rot[2]);
 
-        } // Mesh for not smoothed triangle meshes
-        // (only for testing purposes in an extra loop)
-        else if ((obj.getObject() instanceof TriangleMesh) && (!smooth)) {
+        }  else if ((obj.getObject() instanceof TriangleMesh trimesh) && (!smooth)) {
+
+            // Mesh for not smoothed triangle meshes
+            // (only for testing purposes in an extra loop)
+
             write("// Triangle Mesh (mesh2) not smoothed", out, 0);
-            TriangleMesh trimesh = (TriangleMesh) obj.getObject();
             ObjectInfo info = obj.duplicate();
             CoordinateSystem coords = info.getCoords();
             Vec3 orig = coords.getOrigin();
@@ -577,14 +564,12 @@ public class POVExporter {
 
             log.debug("Mesh name: {} Mittelpunkt {}",  info.getName(), orig);
 
-        } // if it is a grouping object
-        else if ((obj.getObject()) instanceof ObjectCollection) {
+        } else if ((obj.getObject()) instanceof ObjectCollection) { // if it is a grouping object
             Enumeration<ObjectInfo> objects = ((ObjectCollection) obj.getObject()).getObjects(obj, false, theScene);
             while (objects.hasMoreElements()) {
                 writeObjects(theScene, objects.nextElement(), out, smooth, tolerance);
             }
-        } // any other object
-        else {
+        } else { // any other object
             /* if smoothed mesh or any other object */
             write("// smoothed object", out, 0);
             ObjectInfo info = obj.duplicate();
