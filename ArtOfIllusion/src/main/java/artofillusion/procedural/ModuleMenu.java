@@ -19,6 +19,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import javax.swing.*;
 import javax.swing.Timer;
 import lombok.Getter;
@@ -212,17 +213,7 @@ public class ModuleMenu extends CustomWidget {
         if (newModule == null) {
             return;
         }
-        if (!isDraggingModule) {
-            // They just clicked on an entry, so add the Module to the procedure.
-
-            Rectangle bounds = editor.getBounds();
-            Point p = new Point((int) (0.5 * bounds.width * Math.random()), (int) (0.5 * bounds.height * Math.random()));
-            p = SwingUtilities.convertPoint(editor.getComponent(), p, editor.getCanvas().getComponent());
-            newModule.setPosition(p.x, p.y);
-            editor.saveState(false);
-            editor.addModule(newModule);
-            editor.getCanvas().repaint();
-        } else {
+        if (isDraggingModule) {
             // Finish dragging the Module.
 
             Point screenPoint = ev.getPoint();
@@ -230,6 +221,18 @@ public class ModuleMenu extends CustomWidget {
             Point editorPoint = new Point(screenPoint);
             SwingUtilities.convertPointFromScreen(editorPoint, editor.getCanvas().getComponent());
             editor.getCanvas().mouseReleased();
+        } else {
+            // They just clicked on an entry, so add the Module to the procedure.
+
+            Rectangle bounds = editor.getCanvas().getComponent().getVisibleRect();
+            
+            ThreadLocalRandom rnd = ThreadLocalRandom.current();
+            Point p = new Point(bounds.x + rnd.nextInt(bounds.width - 100), bounds.y + rnd.nextInt(bounds.height));
+
+            newModule.setPosition(p.x, p.y);
+            editor.saveState(false);
+            editor.addModule(newModule);
+            editor.getCanvas().repaint();
         }
     }
 
