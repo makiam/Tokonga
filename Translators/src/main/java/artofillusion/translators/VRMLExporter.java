@@ -174,7 +174,7 @@ public class VRMLExporter {
         if (wholeScene) {
             scene.getObjects().forEach(item -> writeObject(item, null, out, tol, smooth, 0, scene, textureExporter));
         } else {
-            for(int selIndex: selected) {
+            for (int selIndex: selected) {
                 writeObject(scene.getObject(selIndex), null, out, tol, smooth, 0, scene, textureExporter);
             }
         }
@@ -363,7 +363,7 @@ public class VRMLExporter {
                 write("Shape {", out, indent + 2);
                 write("geometry DEF " + name + " IndexedLineSet {", out, indent + 3);
                 write("coord Coordinate { point [", out, indent + 4);
-                for(Vec3 vec3: vert) {
+                for (Vec3 vec3: vert) {
                     pos[0] = Math.round(vec3.x * 1e6) / 1e6;
                     pos[1] = Math.round(vec3.y * 1e6) / 1e6;
                     pos[2] = Math.round(vec3.z * 1e6) / 1e6;
@@ -435,7 +435,7 @@ public class VRMLExporter {
             write("solid FALSE", out, indent + 2);
         }
         write("coord Coordinate { point [", out, indent + 2);
-        for(MeshVertex meshVertex: vert) {
+        for (MeshVertex meshVertex: vert) {
             pos[0] = Math.round(meshVertex.r.x * 1e6) / 1e6;
             pos[1] = Math.round(meshVertex.r.y * 1e6) / 1e6;
             pos[2] = Math.round(meshVertex.r.z * 1e6) / 1e6;
@@ -458,7 +458,7 @@ public class VRMLExporter {
         if (includeNormals) {
             Vec3[] norm = mesh.getNormals();
             write("normal Normal { vector [", out, indent + 2);
-            for(Vec3 vec3: norm) {
+            for (Vec3 vec3: norm) {
                 if (vec3 == null) {
                     write("1 0 0,", out, indent + 3);
                 } else {
@@ -488,13 +488,13 @@ public class VRMLExporter {
             // A per-face-vertex texture mapping.
 
             Vec2[][] coords = ((UVMapping) ((Object3D) mesh).getTextureMapping()).findFaceTextureCoordinates(mesh);
-            double uscale = (ti.maxU == ti.minU ? 1.0 : 1.0 / (ti.maxU - ti.minU));
-            double vscale = (ti.maxV == ti.minV ? 1.0 : 1.0 / (ti.maxV - ti.minV));
+            double uScale = (ti.maxU == ti.minU ? 1.0 : 1.0 / (ti.maxU - ti.minU));
+            double vScale = (ti.maxV == ti.minV ? 1.0 : 1.0 / (ti.maxV - ti.minV));
             write("texCoord TextureCoordinate { point [", out, indent + 2);
-            for(Vec2[] coord: coords) {
-                for(Vec2 vec2: coord) {
-                    pos[0] = (vec2.x - ti.minU) * uscale;
-                    pos[1] = (vec2.y - ti.minV) * vscale;
+            for (Vec2[] coord: coords) {
+                for (Vec2 vec2: coord) {
+                    pos[0] = (vec2.x - ti.minU) * uScale;
+                    pos[1] = (vec2.y - ti.minV) * vScale;
                     pos[0] = Math.round(pos[0] * 1e6) / 1e6;
                     pos[1] = Math.round(pos[1] * 1e6) / 1e6;
                     write(pos[0] + " " + pos[1] + ",", out, indent + 3);
@@ -519,12 +519,12 @@ public class VRMLExporter {
             // A per-vertex texture mapping.
 
             Vec2[] coords = ((Mapping2D) ((Object3D) mesh).getTextureMapping()).findTextureCoordinates(mesh);
-            double uscale = (ti.maxU == ti.minU ? 1.0 : 1.0 / (ti.maxU - ti.minU));
-            double vscale = (ti.maxV == ti.minV ? 1.0 : 1.0 / (ti.maxV - ti.minV));
+            double uScale = (ti.maxU == ti.minU ? 1.0 : 1.0 / (ti.maxU - ti.minU));
+            double vScale = (ti.maxV == ti.minV ? 1.0 : 1.0 / (ti.maxV - ti.minV));
             write("texCoord TextureCoordinate { point [", out, indent + 2);
-            for(Vec2 coord: coords) {
-                pos[0] = (coord.x - ti.minU) * uscale;
-                pos[1] = (coord.y - ti.minV) * vscale;
+            for (Vec2 coord: coords) {
+                pos[0] = (coord.x - ti.minU) * uScale;
+                pos[1] = (coord.y - ti.minV) * vScale;
                 pos[0] = Math.round(pos[0] * 1e6) / 1e6;
                 pos[1] = Math.round(pos[1] * 1e6) / 1e6;
                 write(pos[0] + " " + pos[1] + ",", out, indent + 3);
@@ -700,8 +700,7 @@ public class VRMLExporter {
                 if (pos < replace.length()) {
                     b.append(replace.charAt(pos));
                 }
-            } // copy
-            else if (copy || replace.indexOf(c) >= match.length()) {
+            } else if (copy || replace.indexOf(c) >= match.length()) { // copy
                 b.append(c);
             }
         }
