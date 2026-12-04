@@ -30,13 +30,14 @@ import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.tree.*;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 
 @Slf4j
 public class TexturesAndMaterialsDialog extends BDialog {
 
     private static final Map<Scene, Rectangle> positions = new HashMap<>();
 
-    private static final File assetsFolder = new File(ArtOfIllusion.APP_DIRECTORY, "Textures and Materials");
+    private static final File assetsFolder = new File(ArtOfIllusion.TEXTURES_DIRECTORY);
 
 
     private final Scene theScene;
@@ -990,7 +991,7 @@ public class TexturesAndMaterialsDialog extends BDialog {
         }
 
         @Override
-        public Object getTransferData(DataFlavor dataFlavor) {
+        public @NonNull Object getTransferData(DataFlavor dataFlavor) {
             if (dataFlavor == DataFlavor.stringFlavor) {
                 return data.toString();
             }
