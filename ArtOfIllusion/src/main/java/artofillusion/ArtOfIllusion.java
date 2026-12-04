@@ -56,6 +56,7 @@ public class ArtOfIllusion {
     private static final GroovyShell shell = AppShell.getShell();
 
     public static final String APP_DIRECTORY;
+    public static final String TEXTURES_DIRECTORY;
     public static final String PLUGIN_DIRECTORY;
     public static final String TOOL_SCRIPT_DIRECTORY;
     public static final String OBJECT_SCRIPT_DIRECTORY;
@@ -77,6 +78,7 @@ public class ArtOfIllusion {
 
         // Set up the standard directories.
         APP_DIRECTORY = AppPath.getAppPath();
+        TEXTURES_DIRECTORY = Paths.get(APP_DIRECTORY, "Textures and Materials").toString();
         PLUGIN_DIRECTORY = Paths.get(APP_DIRECTORY, "Plugins").toString();
         TOOL_SCRIPT_DIRECTORY = Paths.get(APP_DIRECTORY, "Scripts", "Tools").toString();
         OBJECT_SCRIPT_DIRECTORY = Paths.get(APP_DIRECTORY, "Scripts", "Objects").toString();
@@ -672,14 +674,13 @@ public class ArtOfIllusion {
 
         @Override
         public void onApplicationStarting() {
-            var path = Paths.get(ArtOfIllusion.APP_DIRECTORY, "Textures and Materials");
-            path.toFile().mkdirs();
-            path = Paths.get(ArtOfIllusion.APP_DIRECTORY, "Scripts", "Objects");
-            path.toFile().mkdirs();
-            path = Paths.get(ArtOfIllusion.APP_DIRECTORY, "Scripts", "Tools");
-            path.toFile().mkdirs();
-            path = Paths.get(ArtOfIllusion.APP_DIRECTORY, "Scripts", "Startup");
-            path.toFile().mkdirs();
+            for (String directory : List.of(TEXTURES_DIRECTORY, OBJECT_SCRIPT_DIRECTORY, TOOL_SCRIPT_DIRECTORY, STARTUP_SCRIPT_DIRECTORY)) {
+                try {
+                    Files.createDirectories(Paths.get(directory));
+                } catch (IOException ex) {
+                    log.atError().setCause(ex).log("Unable to create directory: {}", directory);
+                }
+            }
         }
 
     }

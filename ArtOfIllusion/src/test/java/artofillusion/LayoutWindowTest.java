@@ -412,7 +412,7 @@ class LayoutWindowTest {
     @DisplayName("Test Invoke Show Textures Dialog Command")
     @Test
     void testInvokeShowTexturesDialogCommand() {
-        appMainMenu.pushMenuNoBlock("Scene|Textures And Materials...");
+        appMainMenu.pushMenuNoBlock("Scene|Textures and Materials...");
         JDialogOperator dialog = new JDialogOperator(appFrame, "Textures and Materials");
         dialog.close();
     }

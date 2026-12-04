@@ -98,7 +98,7 @@ distributions {
             from("$buildDir/${createExe.outputDir.get()}/${createExe.outfile.get()}") { into("bin") }
             from("${rootDir}/Plugins") { into("Plugins") }
             from("${rootDir}/Scripts") { into("Scripts") }
-            from("${rootDir}/Textures And Materials") { into("Textures And Materials") }
+            from("${rootDir}/Textures and Materials") { into("Textures and Materials") }
     }
 
     mac.contents {
@@ -119,7 +119,7 @@ distributions {
         into("${description}.app/Contents/Resources/Java") { from(configurations.runtimeClasspath).exclude("*windows*").exclude("*linux*").exclude("*android*") }
         into("${description}.app/Contents/Resources/Plugins") { from("${rootDir}/Plugins") }
         into("${description}.app/Contents/Resources/Scripts") { from("../Scripts") }
-        into("${description}.app/Contents/Resources/Textures And Materials") { from("../Textures And Materials") }
+        into("${description}.app/Contents/Resources/Textures and Materials") { from("../Textures and Materials") }
     }
 }
 
