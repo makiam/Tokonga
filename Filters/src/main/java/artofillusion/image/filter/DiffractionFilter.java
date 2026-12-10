@@ -60,11 +60,6 @@ public class DiffractionFilter extends ImageFilter {
     }
 
     @Override
-    public int getDesiredComponents() {
-        return ComplexImage.RED + ComplexImage.GREEN + ComplexImage.BLUE;
-    }
-
-    @Override
     public Property[] getProperties() {
         return new Property[]{
                 new Property("Aperture Shape", SHAPES, SHAPE_6_BLADES),
@@ -183,8 +178,7 @@ public class DiffractionFilter extends ImageFilter {
                 float srcB = bVal * (excess / maxVal);
 
                 // 1. Tracciamento razze direzionali (Spikes)
-                for (int a = 0; a < spikeAngles.length; a++) {
-                    double angle = spikeAngles[a];
+                for (double angle : spikeAngles) {
                     double cosA = Math.cos(angle);
                     double sinA = Math.sin(angle);
 
