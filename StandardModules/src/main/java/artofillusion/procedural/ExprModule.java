@@ -351,16 +351,10 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         varTable = new Hashtable<>();
         moduleVec = new Vector<>();
 
-        CoordinateModule x, y, z, t;
-        x = new CoordinateModule(new Point(), CoordinateModule.X);
-        y = new CoordinateModule(new Point(), CoordinateModule.Y);
-        z = new CoordinateModule(new Point(), CoordinateModule.Z);
-        t = new CoordinateModule(new Point(), CoordinateModule.T);
-
-        varTable.put("x", new OPort(x));
-        varTable.put("y", new OPort(y));
-        varTable.put("z", new OPort(z));
-        varTable.put("t", new OPort(t));
+        varTable.put("x", new OPort(new CoordinateModule(new Point(), CoordinateModule.X)));
+        varTable.put("y", new OPort(new CoordinateModule(new Point(), CoordinateModule.Y)));
+        varTable.put("z", new OPort(new CoordinateModule(new Point(), CoordinateModule.Z)));
+        varTable.put("t", new OPort(new CoordinateModule(new Point(), CoordinateModule.T)));
 
         for (int i = 0; i < inputModules.length; i++) {
             if (inputModules[i] != null) {
