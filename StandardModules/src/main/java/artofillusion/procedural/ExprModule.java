@@ -1,5 +1,5 @@
 /* Copyright (C) 2001-2011 by David M. Turner <novalis@novalis.org>
-   Changes copyright (C) 2017-2025 by Maksim Khramov
+   Changes copyright (C) 2017-2026 by Maksim Khramov
 
    Various bug fixes and enhancements added by Peter Eastman, Aug. 25, 2001.
 
@@ -59,15 +59,7 @@ class OPort {
     }
 }
 
-class Arg {
-
-    public final String name;
-    public final int iport;
-
-    Arg(String s, int i) {
-        name = s;
-        iport = i;
-    }
+record Arg(String name, int port) {
 }
 
 class Token {
@@ -101,34 +93,15 @@ class Token {
         fm.put("sin", new OPort(new SineModule(new Point()), 0));
         fm.put("cos", new OPort(new CosineModule(new Point()), 0));
         fm.put("sqrt", new OPort(new SqrtModule(new Point()), 0));
-        fm.put("pow", new OPort(new PowerModule(new Point()), 0, new Arg[]{
-            new Arg("Base", 1),
-            new Arg("Exponent", 0)
-        }));
+        fm.put("pow", new OPort(new PowerModule(new Point()), 0, new Arg("Base", 1), new Arg("Exponent", 0)));
         fm.put("log", new OPort(new LogModule(new Point()), 0));
-        fm.put("angle", new OPort(new PolarModule(new Point()), 1,
-                new Arg[]{
-                    new Arg("X", 0),
-                    new Arg("Y", 1)
-                }));
-        fm.put("min", new OPort(new MinModule(new Point()), 0, new Arg[]{
-            new Arg("Value 1", 1),
-            new Arg("Value 2", 0)
-        }));
-        fm.put("max", new OPort(new MaxModule(new Point()), 0, new Arg[]{
-            new Arg("Value 1", 1),
-            new Arg("Value 2", 0)
-        }));
+        fm.put("angle", new OPort(new PolarModule(new Point()), 1, new Arg("X", 0), new Arg("Y", 1)));
+        fm.put("min", new OPort(new MinModule(new Point()), 0, new Arg("Value 1", 1), new Arg("Value 2", 0)));
+        fm.put("max", new OPort(new MaxModule(new Point()), 0, new Arg("Value 1", 1), new Arg("Value 2", 0)));
         fm.put("abs", new OPort(new AbsModule(new Point()), 0));
         fm.put("exp", new OPort(new ExpModule(new Point()), 0));
-        fm.put("bias", new OPort(new BiasModule(new Point()), 0, new Arg[]{
-            new Arg("Input", 1),
-            new Arg("Bias", 0)
-        }));
-        fm.put("gain", new OPort(new GainModule(new Point()), 0, new Arg[]{
-            new Arg("Input", 1),
-            new Arg("Gain", 0)
-        }));
+        fm.put("bias", new OPort(new BiasModule(new Point()), 0, new Arg("Input", 1), new Arg("Bias", 0)));
+        fm.put("gain", new OPort(new GainModule(new Point()), 0, new Arg("Input", 1), new Arg("Gain", 0)));
 
         return fm;
     }
@@ -294,9 +267,9 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         log.atDebug().log("Adding token {}", token);
 
         if (tokIdx >= tokens.length) {
-            Token[] oldtokens = tokens;
+            Token[] oldTokens = tokens;
             tokens = new Token[tokens.length * 2];
-            System.arraycopy(oldtokens, 0, tokens, 0, tokens.length);
+            System.arraycopy(oldTokens, 0, tokens, 0, tokens.length);
         }
         tokens[tokIdx++] = token;
         currTok = token;
@@ -479,9 +452,9 @@ public class ExprModule extends ProceduralModule<ExprModule> {
                 OPort right = prim(true);
                 OPort pow = getOPort("pow");
                 IOPort[] inp = pow.module.getInputPorts();
-                IOPort inport = inp[pow.args[0].iport];
+                IOPort inport = inp[pow.args[0].port()];
                 pow.module.setInput(inport, left.getOPort());
-                inport = inp[pow.args[1].iport];
+                inport = inp[pow.args[1].port()];
                 pow.module.setInput(inport, right.getOPort());
                 addModule(pow.module);
                 left = pow;
@@ -566,17 +539,14 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         if (s.size() != func.args.length) {
             addError(name + " expects " + func.args.length + " arguments, but you called it with " + s.size() + ".");
 
-            /*            for (int i = 0; i < func.args.length; i ++) {
-                System.out.print (func.args [i] + ", ");
-            } */
             return null;
         }
 
         for (int i = 0; i < s.size(); i++) {
             OPort arg = s.get(i);
             IOPort[] inp = func.module.getInputPorts();
-            IOPort inport = inp[func.args[i].iport];
-            func.module.setInput(inport, arg.getOPort());
+            IOPort inPort = inp[func.args[i].port()];
+            func.module.setInput(inPort, arg.getOPort());
             addModule(arg.module);
         }
         addModule(func.module);
@@ -585,7 +555,7 @@ public class ExprModule extends ProceduralModule<ExprModule> {
     }
 
     OPort getOPort(String name) {
-        //name = "artofillusion.procedural." +name;
+
         if (!Token.funMap.containsKey(name)) {
             log.atDebug().log("No such function: {}", name);
             return null;
@@ -607,10 +577,10 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         parent.args = args;
 
         IOPort[] inp = parentM.getInputPorts();
-        IOPort inport = inp[parent.args[0].iport];
+        IOPort inport = inp[parent.args[0].port()];
         parentM.setInput(inport, left.getOPort());
 
-        inport = inp[parent.args[1].iport];
+        inport = inp[parent.args[1].port()];
         parentM.setInput(inport, right.getOPort());
         /*
         link (parent, left, 0);
@@ -622,7 +592,7 @@ public class ExprModule extends ProceduralModule<ExprModule> {
 
     void link(OPort consumer, OPort producer, int inIdx) {
         IOPort[] inp = consumer.module.getInputPorts();
-        IOPort inport = inp[consumer.args[inIdx].iport];
+        IOPort inport = inp[consumer.args[inIdx].port()];
         consumer.module.setInput(inport, producer.getOPort());
     }
 
