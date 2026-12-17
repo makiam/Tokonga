@@ -59,8 +59,7 @@ class OPort {
     }
 }
 
-record Arg(String name, int port) {
-}
+record Arg(String name, int port) {}
 
 class Token {
 
@@ -89,7 +88,7 @@ class Token {
 
     static Map<String, OPort> createFunMap() {
         Map<String, OPort> fm = new Hashtable<>();
-        //For version two, pull these out of a config file
+
         fm.put("sin", new OPort(new SineModule(new Point()), 0));
         fm.put("cos", new OPort(new CosineModule(new Point()), 0));
         fm.put("sqrt", new OPort(new SqrtModule(new Point()), 0));
@@ -144,7 +143,7 @@ public class ExprModule extends ProceduralModule<ExprModule> {
     int tokIdx;
 
     private String expr;
-    private List<String> errors;
+    private final List<String> errors = new ArrayList<>();
 
     public ExprModule() {
         this(new Point());
@@ -582,9 +581,7 @@ public class ExprModule extends ProceduralModule<ExprModule> {
 
         inport = inp[parent.args[1].port()];
         parentM.setInput(inport, right.getOPort());
-        /*
-        link (parent, left, 0);
-        link (parent, right, 1);*/
+
         log.atDebug().log("Creating binOp: {} ({}, {})", parentClass.getName(), left, right);
         addModule(parentM);
         return parent; //new OPort (parent);
@@ -598,23 +595,12 @@ public class ExprModule extends ProceduralModule<ExprModule> {
 
     /* Add a message to the list of errors. */
     private void addError(String msg) {
-        if (errors == null) {
-            System.err.println(msg);
-        } else {
-            errors.add(msg);
-        }
+        errors.add(msg);
     }
 
-    /* Display the error messages in a dialog. */
-    //TODO Use generic errors displayer
     private void displayErrors(BFrame fr) {
-        String[] msg = new String[errors.size() + 1];
-
-        msg[0] = "Your expression contains the following errors:";
-        for (int i = 0; i < errors.size(); i++) {
-            msg[i + 1] = errors.get(i);
-        }
-        new BStandardDialog("", msg, BStandardDialog.INFORMATION).showMessageDialog(fr);
+        errors.add(0, "Your expression contains the following errors:");
+        ArtOfIllusion.showErrors(errors);
     }
 
     private static Module createModule(Class<?> moduleClass) {
