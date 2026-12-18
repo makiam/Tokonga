@@ -13,7 +13,6 @@ package artofillusion;
 import artofillusion.object.ExternalObject;
 import artofillusion.object.ObjectInfo;
 import artofillusion.ui.*;
-
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.io.File;
@@ -29,12 +28,8 @@ import javax.swing.KeyStroke;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
-
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.SubscriberExceptionEvent;
@@ -102,7 +97,7 @@ public final class ExternalObjectEditingWindow extends JDialog {
     private void initComponents() {
 
         okButton = new javax.swing.JButton();
-        cancelButton = new javax.swing.JButton();
+        javax.swing.JButton cancelButton = new javax.swing.JButton();
         includeChild = new javax.swing.JCheckBox();
         javax.swing.JLabel pathLabel = new javax.swing.JLabel();
         sourcePathField = new javax.swing.JTextField();
@@ -210,7 +205,7 @@ public final class ExternalObjectEditingWindow extends JDialog {
         info.clearCachedMeshes();
         obj.sceneChanged(info, parent.getScene());
         doClose();
-        Optional.ofNullable(closeCallback).ifPresent(action -> action.run());
+        Optional.ofNullable(closeCallback).ifPresent(Runnable::run);
     }//GEN-LAST:event_okButtonActionPerformed
 
     private void cancelButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelButtonActionPerformed
@@ -225,7 +220,7 @@ public final class ExternalObjectEditingWindow extends JDialog {
     }//GEN-LAST:event_closeDialog
 
     private void chooserButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chooserButtonActionPerformed
-        // TODO add your handling code here:
+
         var chooser = new JFileChooser();
         chooser.setName(Translate.text("externalObject.selectScene"));
 
@@ -268,7 +263,7 @@ public final class ExternalObjectEditingWindow extends JDialog {
 
 
     private void sceneTreeValueChanged(javax.swing.event.TreeSelectionEvent evt) {//GEN-FIRST:event_sceneTreeValueChanged
-        // TODO add your handling code here:
+
         var path = evt.getNewLeadSelectionPath();
         if (path != null && path.getPathCount() == 1) {
             sceneTree.clearSelection();
@@ -300,7 +295,7 @@ public final class ExternalObjectEditingWindow extends JDialog {
     @Subscribe
     public void onSceneModelTreeBuildEvent(SceneModelTreeBuildEvent event) {
         sourcePathField.setText(event.path.getAbsolutePath());
-        DefaultTreeModel model = event.getModel();
+        DefaultTreeModel model = event.model();
         sceneTree.setModel(model);
         if (objectId == 0) {
             return;
@@ -319,46 +314,35 @@ public final class ExternalObjectEditingWindow extends JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton cancelButton;
     private javax.swing.JCheckBox includeChild;
     private javax.swing.JButton okButton;
     private javax.swing.JTree sceneTree;
     private javax.swing.JTextField sourcePathField;
     // End of variables declaration//GEN-END:variables
 
-    @AllArgsConstructor
-    @Data
-    private class SceneModelTreeBuildEvent {
-
-        private ExternalObjectEditingWindow owner;
-        private File path;
-        private DefaultTreeModel model;
+    private record SceneModelTreeBuildEvent(ExternalObjectEditingWindow owner, File path, DefaultTreeModel model) {
     }
 
-    private class SceneTreeBuilder implements Runnable {
+    private record SceneTreeBuilder(File path, ExternalObjectEditingWindow owner) implements Runnable {
 
-        private final File path;
-        private final ExternalObjectEditingWindow owner;
+            SceneTreeBuilder(ExternalObjectEditingWindow owner, File path) {
+                this(path, owner);
+            }
 
-        SceneTreeBuilder(ExternalObjectEditingWindow owner, File path) {
-            this.owner = owner;
-            this.path = path;
+            @SneakyThrows
+            @Override
+            public void run() {
+                var root = new DefaultMutableTreeNode("Scene: " + path);
+                var model = new DefaultTreeModel(root, true);
+
+                var scene = new Scene(path, true);
+                scene.getObjects().stream().filter(item -> item.getParent() == null).forEach(item -> {
+                    var sNode = new SceneItemNode(item);
+                    root.add(sNode);
+                });
+
+                EventBus.getDefault().post(new SceneModelTreeBuildEvent(owner, path, model));
+            }
         }
-
-        @SneakyThrows
-        @Override
-        public void run() {
-            var root = new DefaultMutableTreeNode("Scene: " + path);
-            var model = new DefaultTreeModel(root, true);
-
-            var scene = new Scene(path, true);
-            scene.getObjects().stream().filter(item -> item.getParent() == null).forEach(item -> {
-                var sNode = new SceneItemNode(item);
-                root.add(sNode);
-            });
-
-            EventBus.getDefault().post(new SceneModelTreeBuildEvent(owner, path, model));
-        }
-    }
 
 }

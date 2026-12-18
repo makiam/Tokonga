@@ -1,5 +1,5 @@
 /* Copyright (C) 2001-2011 by David M. Turner <novalis@novalis.org>
-   Changes copyright (C) 2017-2025 by Maksim Khramov
+   Changes copyright (C) 2017-2026 by Maksim Khramov
 
    Various bug fixes and enhancements added by Peter Eastman, Aug. 25, 2001.
 
@@ -59,16 +59,7 @@ class OPort {
     }
 }
 
-class Arg {
-
-    public final String name;
-    public final int iport;
-
-    Arg(String s, int i) {
-        name = s;
-        iport = i;
-    }
-}
+record Arg(String name, int port) {}
 
 class Token {
 
@@ -97,38 +88,19 @@ class Token {
 
     static Map<String, OPort> createFunMap() {
         Map<String, OPort> fm = new Hashtable<>();
-        //For version two, pull these out of a config file
+
         fm.put("sin", new OPort(new SineModule(new Point()), 0));
         fm.put("cos", new OPort(new CosineModule(new Point()), 0));
         fm.put("sqrt", new OPort(new SqrtModule(new Point()), 0));
-        fm.put("pow", new OPort(new PowerModule(new Point()), 0, new Arg[]{
-            new Arg("Base", 1),
-            new Arg("Exponent", 0)
-        }));
+        fm.put("pow", new OPort(new PowerModule(new Point()), 0, new Arg("Base", 1), new Arg("Exponent", 0)));
         fm.put("log", new OPort(new LogModule(new Point()), 0));
-        fm.put("angle", new OPort(new PolarModule(new Point()), 1,
-                new Arg[]{
-                    new Arg("X", 0),
-                    new Arg("Y", 1)
-                }));
-        fm.put("min", new OPort(new MinModule(new Point()), 0, new Arg[]{
-            new Arg("Value 1", 1),
-            new Arg("Value 2", 0)
-        }));
-        fm.put("max", new OPort(new MaxModule(new Point()), 0, new Arg[]{
-            new Arg("Value 1", 1),
-            new Arg("Value 2", 0)
-        }));
+        fm.put("angle", new OPort(new PolarModule(new Point()), 1, new Arg("X", 0), new Arg("Y", 1)));
+        fm.put("min", new OPort(new MinModule(new Point()), 0, new Arg("Value 1", 1), new Arg("Value 2", 0)));
+        fm.put("max", new OPort(new MaxModule(new Point()), 0, new Arg("Value 1", 1), new Arg("Value 2", 0)));
         fm.put("abs", new OPort(new AbsModule(new Point()), 0));
         fm.put("exp", new OPort(new ExpModule(new Point()), 0));
-        fm.put("bias", new OPort(new BiasModule(new Point()), 0, new Arg[]{
-            new Arg("Input", 1),
-            new Arg("Bias", 0)
-        }));
-        fm.put("gain", new OPort(new GainModule(new Point()), 0, new Arg[]{
-            new Arg("Input", 1),
-            new Arg("Gain", 0)
-        }));
+        fm.put("bias", new OPort(new BiasModule(new Point()), 0, new Arg("Input", 1), new Arg("Bias", 0)));
+        fm.put("gain", new OPort(new GainModule(new Point()), 0, new Arg("Input", 1), new Arg("Gain", 0)));
 
         return fm;
     }
@@ -171,7 +143,7 @@ public class ExprModule extends ProceduralModule<ExprModule> {
     int tokIdx;
 
     private String expr;
-    private List<String> errors;
+    private final List<String> errors = new ArrayList<>();
 
     public ExprModule() {
         this(new Point());
@@ -294,9 +266,9 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         log.atDebug().log("Adding token {}", token);
 
         if (tokIdx >= tokens.length) {
-            Token[] oldtokens = tokens;
+            Token[] oldTokens = tokens;
             tokens = new Token[tokens.length * 2];
-            System.arraycopy(oldtokens, 0, tokens, 0, tokens.length);
+            System.arraycopy(oldTokens, 0, tokens, 0, tokens.length);
         }
         tokens[tokIdx++] = token;
         currTok = token;
@@ -379,16 +351,10 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         varTable = new Hashtable<>();
         moduleVec = new Vector<>();
 
-        CoordinateModule x, y, z, t;
-        x = new CoordinateModule(new Point(), CoordinateModule.X);
-        y = new CoordinateModule(new Point(), CoordinateModule.Y);
-        z = new CoordinateModule(new Point(), CoordinateModule.Z);
-        t = new CoordinateModule(new Point(), CoordinateModule.T);
-
-        varTable.put("x", new OPort(x));
-        varTable.put("y", new OPort(y));
-        varTable.put("z", new OPort(z));
-        varTable.put("t", new OPort(t));
+        varTable.put("x", new OPort(new CoordinateModule(new Point(), CoordinateModule.X)));
+        varTable.put("y", new OPort(new CoordinateModule(new Point(), CoordinateModule.Y)));
+        varTable.put("z", new OPort(new CoordinateModule(new Point(), CoordinateModule.Z)));
+        varTable.put("t", new OPort(new CoordinateModule(new Point(), CoordinateModule.T)));
 
         for (int i = 0; i < inputModules.length; i++) {
             if (inputModules[i] != null) {
@@ -479,9 +445,9 @@ public class ExprModule extends ProceduralModule<ExprModule> {
                 OPort right = prim(true);
                 OPort pow = getOPort("pow");
                 IOPort[] inp = pow.module.getInputPorts();
-                IOPort inport = inp[pow.args[0].iport];
+                IOPort inport = inp[pow.args[0].port()];
                 pow.module.setInput(inport, left.getOPort());
-                inport = inp[pow.args[1].iport];
+                inport = inp[pow.args[1].port()];
                 pow.module.setInput(inport, right.getOPort());
                 addModule(pow.module);
                 left = pow;
@@ -566,17 +532,14 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         if (s.size() != func.args.length) {
             addError(name + " expects " + func.args.length + " arguments, but you called it with " + s.size() + ".");
 
-            /*            for (int i = 0; i < func.args.length; i ++) {
-                System.out.print (func.args [i] + ", ");
-            } */
             return null;
         }
 
         for (int i = 0; i < s.size(); i++) {
             OPort arg = s.get(i);
             IOPort[] inp = func.module.getInputPorts();
-            IOPort inport = inp[func.args[i].iport];
-            func.module.setInput(inport, arg.getOPort());
+            IOPort inPort = inp[func.args[i].port()];
+            func.module.setInput(inPort, arg.getOPort());
             addModule(arg.module);
         }
         addModule(func.module);
@@ -585,7 +548,7 @@ public class ExprModule extends ProceduralModule<ExprModule> {
     }
 
     OPort getOPort(String name) {
-        //name = "artofillusion.procedural." +name;
+
         if (!Token.funMap.containsKey(name)) {
             log.atDebug().log("No such function: {}", name);
             return null;
@@ -607,14 +570,12 @@ public class ExprModule extends ProceduralModule<ExprModule> {
         parent.args = args;
 
         IOPort[] inp = parentM.getInputPorts();
-        IOPort inport = inp[parent.args[0].iport];
+        IOPort inport = inp[parent.args[0].port()];
         parentM.setInput(inport, left.getOPort());
 
-        inport = inp[parent.args[1].iport];
+        inport = inp[parent.args[1].port()];
         parentM.setInput(inport, right.getOPort());
-        /*
-        link (parent, left, 0);
-        link (parent, right, 1);*/
+
         log.atDebug().log("Creating binOp: {} ({}, {})", parentClass.getName(), left, right);
         addModule(parentM);
         return parent; //new OPort (parent);
@@ -622,29 +583,18 @@ public class ExprModule extends ProceduralModule<ExprModule> {
 
     void link(OPort consumer, OPort producer, int inIdx) {
         IOPort[] inp = consumer.module.getInputPorts();
-        IOPort inport = inp[consumer.args[inIdx].iport];
+        IOPort inport = inp[consumer.args[inIdx].port()];
         consumer.module.setInput(inport, producer.getOPort());
     }
 
     /* Add a message to the list of errors. */
     private void addError(String msg) {
-        if (errors == null) {
-            System.err.println(msg);
-        } else {
-            errors.add(msg);
-        }
+        errors.add(msg);
     }
 
-    /* Display the error messages in a dialog. */
-    //TODO Use generic errors displayer
     private void displayErrors(BFrame fr) {
-        String[] msg = new String[errors.size() + 1];
-
-        msg[0] = "Your expression contains the following errors:";
-        for (int i = 0; i < errors.size(); i++) {
-            msg[i + 1] = errors.get(i);
-        }
-        new BStandardDialog("", msg, BStandardDialog.INFORMATION).showMessageDialog(fr);
+        errors.add(0, "Your expression contains the following errors:");
+        ArtOfIllusion.showErrors(errors);
     }
 
     private static Module createModule(Class<?> moduleClass) {
