@@ -2495,7 +2495,8 @@ public class LayoutWindow extends BFrame implements EditingWindow, PopupMenuMana
         try {
             theView[currentView].setTemplateImage(f);
         } catch (InterruptedException ex) {
-            new BStandardDialog("", UIUtilities.breakString(Translate.text("errorLoadingImage", f.getName())), BStandardDialog.ERROR).showMessageDialog(this);
+            MessageDialog.create().withOwner(this.getComponent()).error(UIUtilities.breakString(Translate.text("errorLoadingImage", f.getName())));
+            return;
         }
         theView[currentView].setShowTemplate(true);
         updateImage();
