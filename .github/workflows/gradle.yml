@@ -23,10 +23,13 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        package-manager-cache: false # Disable automatic npm caching if not required
     - name: Set up JDK 19
       uses: actions/setup-java@v5
       with:
-        node-version: 24
         java-version: '19'
         distribution: 'temurin'
     - name: Setup Gradle
@@ -39,4 +42,3 @@ jobs:
       with:
         name: ArtOfIllusion
         path: ArtOfIllusion/build/install/ArtOfIllusion-mac/*.dmg
-        node-version: 24
