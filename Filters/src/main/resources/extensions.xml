@@ -15,5 +15,6 @@
     <plugin class="artofillusion.image.filter.OutlineFilter"/>
     <plugin class="artofillusion.image.filter.SaturationFilter"/>
     <plugin class="artofillusion.image.filter.TintFilter"/>
+    <plugin class="artofillusion.image.filter.DiffractionFilter"/>
 </extension>
 
