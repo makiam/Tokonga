@@ -68,7 +68,7 @@ public class DataMapParseLongTest {
     public void testMaxLongPlus() {
 
         String val = "9223372036854775808";
-        testAndCompare(val);
+        Assertions.assertThrows(NumberFormatException.class, () -> DataMap.parseLong(val));
     }
 
     @Test
@@ -79,10 +79,17 @@ public class DataMapParseLongTest {
     }
 
     @Test
+    public void testMinLongValue() {
+
+        String val = "-9223372036854775808";
+        testAndCompare(val);
+    }
+
+    @Test
     public void testMinLongMinus() {
 
         String val = "-9223372036854775809";
-        testAndCompare(val);
+        Assertions.assertThrows(NumberFormatException.class, () -> DataMap.parseLong(val));
     }
 
     private void testAndCompare(String val) {
