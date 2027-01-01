@@ -305,20 +305,32 @@ public final class DataMap extends HashMap<String, Object> {
         if (val == null || val.isEmpty()) {
             return 0L;
         }
-        long result = 0L;
-        int sign = 1;
         int max = val.length();
-        for (int i = 0; i < max; i++) {
+        int sign = 1;
+        int start = 0;
+        if (val.charAt(0) == '-' || val.charAt(0) == '+') {
+            sign = (val.charAt(0) == '-') ? -1 : 1;
+            start = 1;
+        }
+        long limit = (sign < 0) ? Long.MIN_VALUE : -Long.MAX_VALUE;
+        long multmin = limit / 10;
+        long result = 0L;
+        for (int i = start; i < max; i++) {
             char c = val.charAt(i);
-            if (result == 0L && (c == '-' || c == '+')) {
-                sign = (c == '-') ? -1 : 1;
-            } else if (Character.isDigit(c)) {
-                result = result * 10L + Character.digit(c, 10);
-            } else {
+            int digit = Character.digit(c, 10);
+            if (digit < 0) {
                 break;
             }
+            if (result < multmin) {
+                throw new NumberFormatException("For input string: \"" + val + "\"");
+            }
+            result *= 10L;
+            if (result < limit + digit) {
+                throw new NumberFormatException("For input string: \"" + val + "\"");
+            }
+            result -= digit;
         }
-        return sign * result;
+        return (sign < 0) ? result : -result;
     }
 
     public static double parseDouble(String val) {
